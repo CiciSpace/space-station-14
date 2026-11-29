@@ -89,6 +89,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
 
     private void OnMindAdded(EntityUid uid, ToggleableGhostRoleComponent pai, MindAddedMessage args)
     {
+        pai.PauseOnMindRemoved = false; // Starlight: clear the ability for the mind to temporarily move
         // Mind was added, shutdown the ghost role stuff so it won't get in the way
         RemCompDeferred<GhostTakeoverAvailableComponent>(uid);
         UpdateAppearance(uid, ToggleableGhostRoleStatus.On);
@@ -97,6 +98,7 @@ public sealed partial class ToggleableGhostRoleSystem : EntitySystem
     private void OnMindRemoved(EntityUid uid, ToggleableGhostRoleComponent component, MindRemovedMessage args)
     {
         // Mind was removed, prepare for re-toggle of the role
+        if (component.PauseOnMindRemoved) return; // Starlight: allows the mind to temporarily move
         RemCompDeferred<GhostRoleComponent>(uid);
         UpdateAppearance(uid, ToggleableGhostRoleStatus.Off);
     }

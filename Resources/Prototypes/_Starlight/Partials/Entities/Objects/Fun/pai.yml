@@ -1,6 +1,7 @@
 - type: !PartialOnly entity
   id: PersonalAI
   components:
+  - type: PAIHoloformProjector
   # Languages
   - type: LanguageSpeaker
   - type: TextToSpeech

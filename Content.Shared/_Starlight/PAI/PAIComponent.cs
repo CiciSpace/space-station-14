@@ -1,6 +1,6 @@
 using Content.Shared.Actions;
 
-// ReSharper disable CheckNamespace
+// ReSharper disable once CheckNamespace
 namespace Content.Shared.PAI;
 
 public sealed partial class PAIComponent : Component

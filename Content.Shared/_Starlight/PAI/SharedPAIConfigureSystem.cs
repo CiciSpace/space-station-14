@@ -13,6 +13,17 @@ public abstract partial class SharedPAIConfigureSystem : EntitySystem
         {
             subs.Event<PAISelectColorBuiMessage>(OnPAIColorChanged);
         });
+
+        SubscribeLocalEvent<PAIComponent, BoundUserInterfaceCheckRangeEvent>(OnBoundUserInterfaceCheckRangeEvent);
+    }
+
+    private void OnBoundUserInterfaceCheckRangeEvent(EntityUid uid, PAIComponent component, ref BoundUserInterfaceCheckRangeEvent args)
+    {
+        // this needs an actual check that it is the right holoform but i can do that when it is linked
+        if (TryComp<PAIHoloformComponent>(args.Actor, out var holo))
+        {
+            args.Result = BoundUserInterfaceRangeResult.Pass;
+        }
     }
 
     private void OnPAIColorChanged(Entity<PAIComponent> ent, ref PAISelectColorBuiMessage args)

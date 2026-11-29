@@ -1,0 +1,47 @@
+﻿- type: entity
+  id: MobPAIHoloform
+  parent: BaseMob
+  name: pAI holoform
+  description: placeholder!!!!! #seriously like this yml is a mess but i just need have it exist for now
+  save: false
+  components:
+    - type: PAIHoloform
+    - type: Sprite
+      drawdepth: Mobs
+      noRot: true
+      sprite: Mobs/Pets/cat.rsi
+      layers:
+        - state: cat
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 3.5
+      baseSprintSpeed: 5.5
+    - type: Physics
+      bodyType: KinematicController
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape:
+            !type:PhysShapeCircle
+            radius: 0.25
+          density: 20
+          mask:
+            - MobMask
+          layer:
+            - Opaque
+    - type: Speech
+      speechVerb: Robotic
+      speechSounds: Pai
+    - type: Actions
+
+
+
+- type: entity
+  parent: BaseMentalAction
+  id: ActionPAIToggleHoloform
+  name: Toggle Holoform
+  description: hopefully works. placeholder placeholder placeholder
+  components:
+    - type: Action
+      icon: { sprite: _Starlight/Interface/Actions/actions_shunt.rsi, state: icon }
+    - type: InstantAction
+      event: !type:PAIToggleHoloformActionEvent
