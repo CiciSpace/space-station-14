@@ -1,4 +1,5 @@
-﻿using Content.Server.Actions;
+﻿using System.Linq;
+using Content.Server.Actions;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Shared._Starlight.PAI;
@@ -88,6 +89,8 @@ public sealed class PAIHoloformSystem : EntitySystem
         //_actions.GrantContainedActions(holoform, deviceUid);
         //sob
 
+        MoveActions(deviceUid, holoform, deviceUid);
+
         foreach (var actionUid in deviceActions.Actions)
         {
             if (TryComp<ActionComponent>(actionUid, out var actionComponent))
@@ -112,6 +115,7 @@ public sealed class PAIHoloformSystem : EntitySystem
         if (_mind.TryGetMind(holoform, out var mindId, out _))
             _mind.TransferTo(mindId, deviceUid);
 
+        MoveActions(holoform, deviceUid, deviceUid);
         QueueDel(holoform);
     }
 
@@ -142,6 +146,19 @@ public sealed class PAIHoloformSystem : EntitySystem
                 _actions.RemoveAction(uid, action);
         }
     }
+
+    private void MoveActions(EntityUid from, EntityUid to, EntityUid containerOwner)
+    {
+        if (!TryComp<ActionsComponent>(from, out var fromActions))
+            return;
+
+        foreach (var action in fromActions.Actions.ToArray())
+        {
+            _actions.RemoveAction(from, action);
+            _actions.AddAction(to, action, containerOwner);
+        }
+    }
+
 
 
     private void OnEntityTerminingEvent(EntityUid uid, PAIHoloformProjectorComponent comp, ref EntityTerminatingEvent args)

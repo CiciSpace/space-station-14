@@ -9,9 +9,10 @@
     - type: Sprite
       drawdepth: Mobs
       noRot: true
-      sprite: Mobs/Pets/cat.rsi
+      sprite: _Starlight/Mobs/Silicon/PAI/cat.rsi
       layers:
         - state: cat
+          shader: unshaded
     - type: MovementSpeedModifier
       baseWalkSpeed: 3.5
       baseSprintSpeed: 5.5
@@ -22,16 +23,39 @@
         fix1:
           shape:
             !type:PhysShapeCircle
-            radius: 0.25
+            radius: 0.3
           density: 20
           mask:
             - MobMask
           layer:
             - Opaque
+    - type: Vocal
+      sounds:
+        Unsexed: UnisexSilicon
+    - type: TypingIndicator
+      proto: robot
     - type: Speech
       speechVerb: Robotic
       speechSounds: Pai
+    - type: Examiner
+    - type: DoAfter
+    - type: Emoting
+    - type: MobState
+      allowedStates:
+        - Alive
+    - type: Blindable
+    - type: ParentCanBlockVision
+    - type: ContentEye
+    - type: AntagImmune
+    - type: Tag
+      tags:
+        - SiliconEmotes
+        - SiliconEmotesFH
     - type: Actions
+    - type: PointLight
+      radius: 2
+      energy: 1
+      color: "#14FC20FF"
 
 
 

@@ -1,6 +1,8 @@
 - type: !PartialOnly entity
   id: PersonalAI
   components:
+  - type: Sprite
+    sprite: _Starlight/Mobs/Silicon/PAI/Device/pai.rsi
   - type: PAIHoloformProjector
   # Languages
   - type: LanguageSpeaker
