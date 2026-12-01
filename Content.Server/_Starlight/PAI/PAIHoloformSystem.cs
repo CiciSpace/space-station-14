@@ -6,6 +6,8 @@ using Content.Shared._Starlight.PAI;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Mind.Components;
+using Content.Shared.PAI;
+using Content.Shared.Rotation;
 
 namespace Content.Server._Starlight.PAI;
 
@@ -101,6 +103,9 @@ public sealed class PAIHoloformSystem : EntitySystem
             }
         }
 
+        // we use crawler/standingstate for the standing/rest visuals but don't want to actually rotate
+        RemComp<RotationVisualsComponent>(holoform);
+
         _metaData.SetEntityName(holoform, MetaData(holoform).EntityName);
         // uhhh this should maybe be different i think?
 
@@ -121,7 +126,21 @@ public sealed class PAIHoloformSystem : EntitySystem
 
     private void OnHoloformMindRemoved(EntityUid uid, PAIHoloformComponent comp, MindRemovedMessage args)
     {
-        // we should play a sound or popup here or something
+
+        if (comp.Projector is not null)
+        {
+            if (TryComp<ToggleableGhostRoleComponent>(comp.Projector, out var toggleable))
+            {
+                toggleable.PauseOnMindRemoved = false;
+            }
+
+            if (TryComp<ActionsComponent>(comp.Projector, out var deviceActions))
+            {
+                MoveActions(uid, (EntityUid)comp.Projector, (EntityUid)comp.Projector);
+            }
+            RaiseLocalEvent<MindRemovedMessage>((EntityUid)comp.Projector, new MindRemovedMessage(args.Mind, args.Container, args.TransferEntity));
+        }
+        OnHoloformShutdown(uid, comp, new ComponentShutdown());
         QueueDel(uid);
     }
 
@@ -136,10 +155,15 @@ public sealed class PAIHoloformSystem : EntitySystem
             Dirty(device, projector);
         }
 
-        if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable) && !_mind.TryGetMind(device, out _, out _))
+        if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable) &&
+            !_mind.TryGetMind(device, out _, out _))
+        {
             toggleable.PauseOnMindRemoved = false;
+        }
+
 
         // removing the actions so that they don't get deleted, hopefully
+
         if (TryComp<ActionsComponent>(device, out var deviceActions))
         {
             foreach (var action in deviceActions.Actions)
@@ -154,7 +178,7 @@ public sealed class PAIHoloformSystem : EntitySystem
 
         foreach (var action in fromActions.Actions.ToArray())
         {
-            _actions.RemoveAction(from, action);
+            //_actions.RemoveAction(from, action);
             _actions.AddAction(to, action, containerOwner);
         }
     }

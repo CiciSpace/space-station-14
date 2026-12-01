@@ -12,10 +12,14 @@
       sprite: _Starlight/Mobs/Silicon/PAI/cat.rsi
       layers:
         - state: cat
+          map: ["base"]
           shader: unshaded
+    - type: MobMover
+      stepSoundMoveDistanceRunning: 1.6
+      stepSoundMoveDistanceWalking: 1.2
     - type: MovementSpeedModifier
-      baseWalkSpeed: 3.5
-      baseSprintSpeed: 5.5
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 5
     - type: Physics
       bodyType: KinematicController
     - type: Fixtures
@@ -40,6 +44,26 @@
     - type: Examiner
     - type: DoAfter
     - type: Emoting
+    - type: CombatMode # yes this is just to be able to look and move in different directions
+    - type: Crawler
+      defaultKnockedDuration: 0.0001
+      standTime: 0.0001
+      frictionModifier: 1
+      speedModifier: 0
+    - type: StandingState
+      downSound:
+        collection: BodyFall
+        params:
+          pitch: 1.25
+          volume: -5
+    - type: NoSlip
+    - type: Appearance
+    - type: GenericVisualizer
+      visuals:
+        enum.RotationVisuals.RotationState:
+          base:
+            Horizontal: { state: cat_rest }
+            Vertical: { state: cat }
     - type: MobState
       allowedStates:
         - Alive
@@ -47,14 +71,18 @@
     - type: ParentCanBlockVision
     - type: ContentEye
     - type: AntagImmune
+    - type: GravityAffected
+    - type: FloatingVisuals
     - type: Tag
       tags:
         - SiliconEmotes
         - SiliconEmotesFH
+        - FootstepSound
     - type: Actions
     - type: PointLight
       radius: 2
       energy: 1
+      falloff: 32
       color: "#14FC20FF"
 
 
