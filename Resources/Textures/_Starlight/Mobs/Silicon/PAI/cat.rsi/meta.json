@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/blob/6edd087e173bda1f2558a9341f9377e9e2b8e226/icons/mob/silicon/pai.dmi",
+    "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/blob/6edd087e173bda1f2558a9341f9377e9e2b8e226/icons/mob/silicon/pai.dmi. Modified by CiciSpace for Starlight",
     "size": {
         "x": 32,
         "y": 32
@@ -12,7 +12,41 @@
             "directions": 4
         },
         {
+            "name": "cat-glow",
+            "directions": 4
+        },
+        {
             "name": "cat_rest",
+            "directions": 4,
+            "delays": [
+                [
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.3
+                ],
+                [
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.3
+                ],
+                [
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.3
+                ],
+                [
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.3
+                ]
+            ]
+        },
+        {
+            "name": "cat_rest-glow",
             "directions": 4,
             "delays": [
                 [

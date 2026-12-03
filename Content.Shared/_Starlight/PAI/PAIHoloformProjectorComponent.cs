@@ -20,11 +20,4 @@ public sealed partial class PAIHoloformProjectorComponent : Component
     public EntityUid? ToggleActionEntity;
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class PAIHoloformComponent : Component
-{
-    [DataField, AutoNetworkedField]
-    public EntityUid? Projector;
-}
-
 public sealed partial class PAIToggleHoloformActionEvent : InstantActionEvent;

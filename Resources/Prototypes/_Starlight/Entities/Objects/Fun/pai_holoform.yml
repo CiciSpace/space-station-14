@@ -13,6 +13,9 @@
       layers:
         - state: cat
           map: ["base"]
+          shader: shaded
+        - state: cat-glow
+          map: ["glow"]
           shader: unshaded
     - type: MobMover
       stepSoundMoveDistanceRunning: 1.6
@@ -64,6 +67,9 @@
           base:
             Horizontal: { state: cat_rest }
             Vertical: { state: cat }
+          glow:
+            Horizontal: { state: cat_rest-glow }
+            Vertical: { state: cat-glow }
     - type: MobState
       allowedStates:
         - Alive
@@ -81,8 +87,8 @@
     - type: Actions
     - type: PointLight
       radius: 2
-      energy: 1
-      falloff: 32
+      energy: 3
+      falloff: 16
       color: "#14FC20FF"
 
 
