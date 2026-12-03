@@ -44,6 +44,7 @@
     - type: Speech
       speechVerb: Robotic
       speechSounds: Pai
+    - type: TextToSpeech
     - type: Examiner
     - type: DoAfter
     - type: Emoting
@@ -52,7 +53,7 @@
       defaultKnockedDuration: 0.0001
       standTime: 0.0001
       frictionModifier: 1
-      speedModifier: 0
+      speedModifier: 0.0001 # and also this isn't zero so movement keys affect direction
     - type: StandingState
       downSound:
         collection: BodyFall
@@ -74,14 +75,17 @@
       allowedStates:
         - Alive
     - type: Blindable
+    - type: Pullable
     - type: ParentCanBlockVision
     - type: ContentEye
+    - type: BodyEmotes
+      soundsId: GeneralBodyEmotes
     - type: AntagImmune
     - type: GravityAffected
     - type: FloatingVisuals
     - type: Tag
       tags:
-        - SiliconEmotes
+        - SiliconEmotes # so why is the chime exclusive to this. and why does this CLEAR all other emotes
         - SiliconEmotesFH
         - FootstepSound
     - type: Actions

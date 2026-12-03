@@ -56,6 +56,11 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
 
         _adminLog.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(args.Actor):player} set their pAI name to: {name}");
         _metaData.SetEntityName(ent, name, metaData, false);
+        if (HoloformFromPAI(ent) is { } holoform)
+        {
+            _metaData.SetEntityName(holoform, name, raiseEvents: false);
+        }
+
     }
     private void OnSetVoiceBuiMessage(Entity<PAIComponent> ent, ref PAISelectVoiceBuiMessage args)
     {
@@ -66,6 +71,16 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
             {
                 textToSpeechComponent.VoicePrototypeId = voice;
                 Dirty(ent, textToSpeechComponent);
+            }
+        }
+
+        if (HoloformFromPAI(ent) is { } holoform)
+        {
+            if (TryComp<TextToSpeechComponent>(ent, out var textToSpeech) &&
+                TryComp<TextToSpeechComponent>(holoform, out var holoformTextToSpeech))
+            {
+                holoformTextToSpeech.VoicePrototypeId = textToSpeech.VoicePrototypeId;
+                Dirty(holoform, holoformTextToSpeech);
             }
         }
     }

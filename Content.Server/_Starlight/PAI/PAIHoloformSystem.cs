@@ -3,6 +3,7 @@ using Content.Server.Actions;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Shared._Starlight.PAI;
+using Content.Shared._Starlight.TextToSpeech;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Mind.Components;
@@ -66,10 +67,6 @@ public sealed class PAIHoloformSystem : EntitySystem
         if (!_mind.TryGetMind(deviceUid, out var mindId, out _))
             return;
 
-
-        if (TryComp<ToggleableGhostRoleComponent>(deviceUid, out var toggleable))
-            toggleable.PauseOnMindRemoved = true;
-
         var coords = _transform.GetMoverCoordinates(deviceUid);
         var holoform = Spawn(projector.HoloformPrototype, coords);
 
@@ -106,9 +103,17 @@ public sealed class PAIHoloformSystem : EntitySystem
         // we use crawler/standingstate for the standing/rest visuals but don't want to actually rotate
         RemComp<RotationVisualsComponent>(holoform);
 
-        _metaData.SetEntityName(holoform, MetaData(holoform).EntityName);
-        // uhhh this should maybe be different i think?
+        _metaData.SetEntityName(holoform, MetaData(deviceUid).EntityName);
 
+        if (TryComp<TextToSpeechComponent>(deviceUid, out var textToSpeech) &&
+            TryComp<TextToSpeechComponent>(holoform, out var holoformTextToSpeech))
+        {
+            holoformTextToSpeech.VoicePrototypeId = textToSpeech.VoicePrototypeId;
+            Dirty(holoform, holoformTextToSpeech);
+        }
+
+        if (TryComp<ToggleableGhostRoleComponent>(deviceUid, out var toggleable))
+            toggleable.PauseOnMindRemoved = true;
         _mind.TransferTo(mindId, holoform);
     }
 
@@ -126,21 +131,34 @@ public sealed class PAIHoloformSystem : EntitySystem
 
     private void OnHoloformMindRemoved(EntityUid uid, PAIHoloformComponent comp, MindRemovedMessage args)
     {
-
-        if (comp.Projector is not null)
+        if (comp.Projector is not { } device)
         {
-            if (TryComp<ToggleableGhostRoleComponent>(comp.Projector, out var toggleable))
-            {
-                toggleable.PauseOnMindRemoved = false;
-            }
-
-            if (TryComp<ActionsComponent>(comp.Projector, out var deviceActions))
-            {
-                MoveActions(uid, (EntityUid)comp.Projector, (EntityUid)comp.Projector);
-            }
-            RaiseLocalEvent<MindRemovedMessage>((EntityUid)comp.Projector, new MindRemovedMessage(args.Mind, args.Container, args.TransferEntity));
+            QueueDel(uid);
+            return;
         }
-        OnHoloformShutdown(uid, comp, new ComponentShutdown());
+
+        if (TryComp<PAIHoloformProjectorComponent>(device, out var projector))
+        {
+            projector.ActiveHoloform = null;
+            Dirty(device, projector);
+        }
+
+        if (HasComp<ActionsComponent>(device))
+        {
+            MoveActions(uid, device, device);
+        }
+
+        if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable))
+        {
+            toggleable.PauseOnMindRemoved = false;
+        }
+
+        // this is for if they ghost, hopefully
+        if (args.TransferEntity != device)
+        {
+            RaiseLocalEvent(device, new MindRemovedMessage(args.Mind, args.Container, args.TransferEntity));
+        }
+
         QueueDel(uid);
     }
 

@@ -9,6 +9,7 @@ using Content.Shared.Popups;
 using Content.Shared.Instruments;
 using Robust.Shared.Random;
 using System.Text;
+using Content.Shared._Starlight.PAI; // Starlight: PAI holochassis
 
 
 namespace Content.Server.PAI;
@@ -65,6 +66,12 @@ public sealed partial class PAISystem : EntitySystem
     private void OnMindRemoved(EntityUid uid, PAIComponent component, MindRemovedMessage args)
     {
         // Mind was removed, shutdown the PAI.
+        // Starlight:  Prevent PAIs from shutting down if they are projecting a holochassis.
+        if (TryComp<PAIHoloformProjectorComponent>(uid, out var projector) &&
+            projector.ActiveHoloform != null)
+        {
+            return;
+        }
         PAITurningOff(uid);
     }
 

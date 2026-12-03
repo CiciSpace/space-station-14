@@ -17,6 +17,19 @@ public abstract partial class SharedPAIConfigureSystem : EntitySystem
         SubscribeLocalEvent<PAIComponent, BoundUserInterfaceCheckRangeEvent>(OnBoundUserInterfaceCheckRangeEvent);
     }
 
+    public Entity<PAIHoloformComponent>? HoloformFromPAI(Entity<PAIComponent> ent)
+    {
+        if (!TryComp<PAIHoloformProjectorComponent>(ent, out var projector) ||
+            projector.ActiveHoloform is not { } holoform ||
+            !TryComp<PAIHoloformComponent>(holoform, out var holoComp))
+        {
+            return null;
+        }
+
+        return (holoform, holoComp);
+    }
+
+
     private void OnBoundUserInterfaceCheckRangeEvent(EntityUid uid, PAIComponent component, ref BoundUserInterfaceCheckRangeEvent args)
     {
         // this needs an actual check that it is the right holoform but i can do that when it is linked
