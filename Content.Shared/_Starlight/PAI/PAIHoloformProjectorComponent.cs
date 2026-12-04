@@ -18,6 +18,19 @@ public sealed partial class PAIHoloformProjectorComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntityUid? ToggleActionEntity;
+
+    [DataField, AutoNetworkedField]
+    public float TetherRangeFree = 4.0f;
+
+    [DataField, AutoNetworkedField]
+    public float TetherRangeRetract = 6f;
+
+    [DataField, AutoNetworkedField]
+    public float TetherPullStrength = 350.0f; // i'll probably hardcode a good value later
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? Anchor;
+
 }
 
 public sealed partial class PAIToggleHoloformActionEvent : InstantActionEvent;

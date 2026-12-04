@@ -94,7 +94,29 @@
       energy: 3
       falloff: 16
       color: "#14FC20FF"
+    - type: Joint
+    - type: Puller # just for testing, this should Not be kept
+      needsHands: false
 
+
+- type: entity
+  id: PAIHoloformAnchor
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+    - type: Physics
+      bodyType: Static
+      canCollide: false
+      fixedRotation: true
+    - type: Fixtures
+      fixtures:
+        anchor:
+          shape:
+            !type:PhysShapeCircle
+            radius: 0.05
+          hard: false
+          mask: []
+          layer: []
 
 
 - type: entity
@@ -107,3 +129,43 @@
       icon: { sprite: _Starlight/Interface/Actions/actions_shunt.rsi, state: icon }
     - type: InstantAction
       event: !type:PAIToggleHoloformActionEvent
+
+# i should seperate these at this point maybe. cleanup task though
+- type: particleEffect
+  id: PAIHoloformTether
+  sprite:
+    sprite: _Starfall/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  alphaOverLifetime:
+    - time: 0.0
+      value: 0.0
+    - time: 0.3
+      value: 1.0
+    - time: .9
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1
+    - time: 0.3
+      value: 1.5
+    - time: 1.5
+      value: 4.0
+  lifetime: 2
+  lifetimeVariance: 0.2
+  emissionRate: 16
+  maxCount: 100
+  particleSize: 1
+  burst: false
+  duration: 0
+  stretchFactor: 0 # i want this to work but it isn't looking great currently
+  inheritVelocity: 0
+  gravity: 0
+  drag: 0.1
+  noiseStrength: 0.1
+  noiseFrequency: 5.0
+  spreadAngle: 4
+  emitAngle: 0
+  shape:
+    type: CircleFill
+    radius: 0.4

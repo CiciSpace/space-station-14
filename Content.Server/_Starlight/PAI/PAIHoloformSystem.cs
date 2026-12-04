@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Numerics;
 using Content.Server.Actions;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
@@ -7,17 +8,21 @@ using Content.Shared._Starlight.TextToSpeech;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Mind.Components;
-using Content.Shared.PAI;
 using Content.Shared.Rotation;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._Starlight.PAI;
 
-public sealed class PAIHoloformSystem : EntitySystem
+public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 {
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly MindSystem _mind = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedJointSystem _joints = default!;
 
     public override void Initialize()
     {
@@ -103,6 +108,28 @@ public sealed class PAIHoloformSystem : EntitySystem
         // we use crawler/standingstate for the standing/rest visuals but don't want to actually rotate
         RemComp<RotationVisualsComponent>(holoform);
 
+        if (TryComp<JointComponent>(holoform, out var jointComp))
+        {
+            var anchor = Spawn("PAIHoloformAnchor", Transform(deviceUid).Coordinates);
+            _transform.SetParent(anchor, deviceUid);
+            projector.Anchor = anchor;
+
+            var joint = _joints.CreateDistanceJoint(holoform, anchor, id: "pai-holoform-tether");
+            joint.Damping = 0f;
+            joint.Length = 5.0f;
+            joint.MaxLength = 5.0f;
+            joint.MinLength = 0.0f;
+            joint.Stiffness = 0.0f; // these almost all get overriden anyway. cleanup later
+            joint.CollideConnected = false;
+            Dirty(holoform, jointComp);
+        }
+
+        if (TryComp<PhysicsComponent>(holoform, out var physicsComp))
+        {
+            _physics.SetSleepingAllowed(holoform, physicsComp, false);
+        }
+
+
         _metaData.SetEntityName(holoform, MetaData(deviceUid).EntityName);
 
         if (TryComp<TextToSpeechComponent>(deviceUid, out var textToSpeech) &&
@@ -117,7 +144,7 @@ public sealed class PAIHoloformSystem : EntitySystem
         _mind.TransferTo(mindId, holoform);
     }
 
-    public void RecallHoloform(EntityUid deviceUid, PAIHoloformProjectorComponent? projector = null)
+    protected override void RecallHoloform(EntityUid deviceUid, PAIHoloformProjectorComponent? projector = null)
     {
         if (!Resolve(deviceUid, ref projector) || projector.ActiveHoloform is not { } holoform)
             return;
@@ -126,6 +153,14 @@ public sealed class PAIHoloformSystem : EntitySystem
             _mind.TransferTo(mindId, deviceUid);
 
         MoveActions(holoform, deviceUid, deviceUid);
+        _joints.RemoveJoint(holoform, "pai-holoform-tether");
+
+        if (projector.Anchor is { } anchor)
+        {
+            QueueDel(anchor);
+            projector.Anchor = null;
+        }
+
         QueueDel(holoform);
     }
 
