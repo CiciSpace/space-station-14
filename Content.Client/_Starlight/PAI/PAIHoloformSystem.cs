@@ -3,6 +3,7 @@ using Content.Client._Starfall.Particles;
 using Content.Shared._Starfall.Particles;
 using Content.Shared._Starlight.PAI;
 using Content.Shared.PAI;
+using Robust.Client.Graphics;
 
 namespace Content.Client._Starlight.PAI;
 
@@ -10,6 +11,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 {
     [Dependency] private readonly ParticleSystem _particles = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IEyeManager _eye = default!;
 
     private readonly Dictionary<EntityUid, ActiveEmitter> _emitters = new();
 
@@ -26,17 +28,23 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
     {
         var emitter = _particles.SpawnEffect("PAIHoloformTether", _transform.GetMapCoordinates(uid), attachedEntity: uid);
         if (emitter != null)
-        {
             _emitters[uid] = emitter;
+
+        if (comp.Projector is { } device)
+        {
+            var deviceEmitter = _particles.SpawnEffect("PAIHoloformTether", _transform.GetMapCoordinates(device), attachedEntity: device);
+            if (deviceEmitter != null)
+                _emitters[device] = deviceEmitter;
         }
     }
 
     private void OnHoloformShutdown(EntityUid uid, PAIHoloformComponent comp, ComponentShutdown args)
     {
         if (_emitters.Remove(uid, out var emitter))
-        {
             _particles.RemoveParticle(emitter);
-        }
+
+        if (comp.Projector is { } device && _emitters.Remove(device, out var deviceEmitter))
+            _particles.RemoveParticle(deviceEmitter);
     }
 
     public override void Update(float frameTime)
@@ -58,6 +66,8 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             var devicePos = _transform.GetWorldPosition(deviceXform);
             var delta = devicePos - holoPos;
             var distance = delta.Length();
+            var emitAngle = new Vector2(delta.Y, delta.X).ToAngle() - _eye.CurrentEye.Rotation;
+            var reverseAngle = new Vector2(-delta.Y, -delta.X).ToAngle() - _eye.CurrentEye.Rotation;
 
             var color = Color.LimeGreen;
             if (TryComp<PAIComponent>(device, out var paiComp))
@@ -66,21 +76,38 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             var tension = Math.Clamp(
                 (distance - projector.TetherRangeFree * 0.4f) /
                 Math.Max(0.1f, projector.TetherRangeRetract - projector.TetherRangeFree * 0.4f),
-                0f,
-                1f);
+                0.2f,
+                .6f);
 
-            var travelSpeed = 2.5f; // dynamic later or it gets yml'd
-            var travelLifetime = Math.Clamp(distance / travelSpeed, 0.15f, 4f);
+            var travelSpeed = MathHelper.Lerp(0.05f, 2f, tension);
+            var travelLifetime = Math.Clamp(distance / travelSpeed, 0.15f, 16f);
+            var startColor = color.WithAlpha(MathHelper.Lerp(0.15f, 0.75f, tension));
+            var endColor = color.WithAlpha(0f);
+            var emissionRate = MathHelper.Lerp(1f, 3f, tension);
+            var lifetime = TimeSpan.FromSeconds(travelLifetime);
 
             emitter.Overrides = new ParticleRuntimeOverrides
             {
-                StartColor = color.WithAlpha(MathHelper.Lerp(0.15f, 0.75f, tension)),
-                EndColor = color.WithAlpha(0f),
-                EmissionRate = MathHelper.Lerp(3f, 18f, tension),
-                Lifetime = TimeSpan.FromSeconds(travelLifetime),
-                Speed =  travelSpeed,
-                EmitAngle = MathF.Atan2(delta.X,  delta.Y)
+                StartColor = startColor,
+                EndColor = endColor,
+                EmissionRate = emissionRate,
+                Lifetime = lifetime,
+                Speed = travelSpeed,
+                EmitAngle = emitAngle
             };
+
+            if (_emitters.TryGetValue(device, out var deviceEmitter))
+            {
+                deviceEmitter.Overrides = new ParticleRuntimeOverrides
+                {
+                    StartColor = startColor,
+                    EndColor = endColor,
+                    EmissionRate = emissionRate,
+                    Lifetime = lifetime,
+                    Speed = travelSpeed,
+                    EmitAngle = reverseAngle
+                };
+            }
         }
     }
 }

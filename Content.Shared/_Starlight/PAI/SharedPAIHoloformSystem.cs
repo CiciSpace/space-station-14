@@ -35,6 +35,13 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
                 continue;
             }
 
+            if (projector.Anchor is not { } anchor || !Exists(anchor))
+                continue;
+            // not so sure about doing it like this. manual parenting
+            var deviceCoords = _transform.GetMapCoordinates(deviceXform);
+            _transform.SetMapCoordinates(anchor, deviceCoords);
+
+
             var distance = (_transform.GetWorldPosition(deviceXform) - _transform.GetWorldPosition(holoXform)).Length();
 
             if (distance > projector.TetherRangeRetract)
@@ -45,7 +52,7 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
                     continue;
                 }
 
-                _physics.SetLinearVelocity(holoUid, Vector2.Zero, body: holoPhysics);
+                //_physics.SetLinearVelocity(holoUid, Vector2.Zero, body: holoPhysics);
                 continue;
             }
 

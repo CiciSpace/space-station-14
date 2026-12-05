@@ -141,8 +141,8 @@
     - time: 0.0
       value: 0.0
     - time: 0.3
-      value: 1.0
-    - time: .9
+      value: 0.5
+    - time: 1.0
       value: 0.0
   sizeOverLifetime:
     - time: 0.0
@@ -151,7 +151,7 @@
       value: 1.5
     - time: 1.5
       value: 4.0
-  lifetime: 2
+  lifetime: 1.5
   lifetimeVariance: 0.2
   emissionRate: 16
   maxCount: 100
@@ -162,10 +162,14 @@
   inheritVelocity: 0
   gravity: 0
   drag: 0.1
-  noiseStrength: 0.1
-  noiseFrequency: 5.0
-  spreadAngle: 4
+  noiseStrength: 0.2
+  noiseFrequency: 3.0
+  spreadAngle: 5
   emitAngle: 0
+  startRotation: 0
+  startRotationVariance: 0
+  worldSpace: true
+  constantForce: 0, 0
   shape:
     type: CircleFill
-    radius: 0.4
+    radius: 0.5

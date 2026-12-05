@@ -111,7 +111,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         if (TryComp<JointComponent>(holoform, out var jointComp))
         {
             var anchor = Spawn("PAIHoloformAnchor", Transform(deviceUid).Coordinates);
-            _transform.SetParent(anchor, deviceUid);
+            //_transform.SetParent(anchor, deviceUid); // done manually now...
             projector.Anchor = anchor;
 
             var joint = _joints.CreateDistanceJoint(holoform, anchor, id: "pai-holoform-tether");
@@ -119,7 +119,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             joint.Length = 5.0f;
             joint.MaxLength = 5.0f;
             joint.MinLength = 0.0f;
-            joint.Stiffness = 0.0f; // these almost all get overriden anyway. cleanup later
+            joint.Stiffness = 0.0f; // these almost all get overriden anyway. cleanup later // or rework to be honest
             joint.CollideConnected = false;
             Dirty(holoform, jointComp);
         }
