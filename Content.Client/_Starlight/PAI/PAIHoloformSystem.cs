@@ -26,25 +26,44 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 
     private void OnHoloformInit(EntityUid uid, PAIHoloformComponent comp, ComponentInit args)
     {
-        var emitter = _particles.SpawnEffect("PAIHoloformTether", _transform.GetMapCoordinates(uid), attachedEntity: uid);
+        var holoformCoords = _transform.GetMapCoordinates(uid);
+
+        var emitter = _particles.SpawnEffect("PAIHoloformTether", holoformCoords, attachedEntity: uid);
         if (emitter != null)
             _emitters[uid] = emitter;
 
+        var color = Color.LimeGreen;
         if (comp.Projector is { } device)
         {
+            if (TryComp<PAIComponent>(device, out var paiComp))
+                color = paiComp.PAIColor;
             var deviceEmitter = _particles.SpawnEffect("PAIHoloformTether", _transform.GetMapCoordinates(device), attachedEntity: device);
             if (deviceEmitter != null)
                 _emitters[device] = deviceEmitter;
         }
+
+        _particles.SpawnEffect("PAIHoloformSpawn", holoformCoords, colorOverride: color);
+
+
     }
 
     private void OnHoloformShutdown(EntityUid uid, PAIHoloformComponent comp, ComponentShutdown args)
     {
-        if (_emitters.Remove(uid, out var emitter))
-            _particles.RemoveParticle(emitter);
+        var color = Color.LimeGreen;
+        if (comp.Projector is { } device)
+        {
+            if (TryComp<PAIComponent>(device, out var paiComp))
+                color = paiComp.PAIColor;
+            if (_emitters.Remove(device, out var deviceEmitter))
+                _particles.RemoveParticle(deviceEmitter);
+        }
 
-        if (comp.Projector is { } device && _emitters.Remove(device, out var deviceEmitter))
-            _particles.RemoveParticle(deviceEmitter);
+        if (_emitters.Remove(uid, out var emitter))
+        {
+            _particles.SpawnEffect("PAIHoloformSpawn", emitter.MapCoords, colorOverride: color);
+            _particles.RemoveParticle(emitter);
+        }
+
     }
 
     public override void Update(float frameTime)

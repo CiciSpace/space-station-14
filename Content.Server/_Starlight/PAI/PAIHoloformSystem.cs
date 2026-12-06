@@ -9,6 +9,7 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Mind.Components;
 using Content.Shared.Rotation;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -23,6 +24,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedJointSystem _joints = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -142,6 +144,8 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         if (TryComp<ToggleableGhostRoleComponent>(deviceUid, out var toggleable))
             toggleable.PauseOnMindRemoved = true;
         _mind.TransferTo(mindId, holoform);
+
+        _audio.PlayPvs(projector.ProjectHoloformSound, holoform);
     }
 
     protected override void RecallHoloform(EntityUid deviceUid, PAIHoloformProjectorComponent? projector = null)
@@ -160,6 +164,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             QueueDel(anchor);
             projector.Anchor = null;
         }
+        _audio.PlayPvs(projector.RecallHoloformSound, Transform(holoform).Coordinates);
 
         QueueDel(holoform);
     }

@@ -1,4 +1,5 @@
 ﻿using Content.Shared.Actions;
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -30,6 +31,13 @@ public sealed partial class PAIHoloformProjectorComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntityUid? Anchor;
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier? ProjectHoloformSound = new SoundPathSpecifier("/Audio/_Starlight/CosmicCult/door_open.ogg"); // placeholder coscult sounds
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier? RecallHoloformSound = new SoundPathSpecifier("/Audio/_Starlight/CosmicCult/cosmic_unwield.ogg");
+
 
 }
 

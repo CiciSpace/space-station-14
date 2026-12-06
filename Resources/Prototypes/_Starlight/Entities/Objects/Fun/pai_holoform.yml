@@ -173,3 +173,42 @@
   shape:
     type: CircleFill
     radius: 0.5
+
+- type: particleEffect
+  id: PAIHoloformSpawn
+  sprite:
+    sprite: _Starfall/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  alphaOverLifetime:
+    - time: 0.0
+      value: 0.0
+    - time: 0.3
+      value: 0.6
+    - time: 1.0
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1
+    - time: 0.2
+      value: 1.0
+  lifetime: 0.35
+  lifetimeVariance: 0.1
+  speed: 3.5
+  speedVariance: 0.25
+  particleSize: 1.5
+  sizeVariance: 0.25
+  stretchFactor: 0
+  alignToVelocity: false
+  noiseStrength: 1.5
+  noiseFrequency: 2.0
+  drag: 2.0
+  emissionRate: 350
+  maxCount: 64
+  duration: .03
+  burst: false
+  gravity: -0.5
+  spreadAngle: 360
+  startRotation: 0
+  startRotationVariance: 0
+  emitAngle: 0
