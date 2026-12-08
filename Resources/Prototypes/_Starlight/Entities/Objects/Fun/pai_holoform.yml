@@ -1,8 +1,8 @@
 ﻿- type: entity
   id: MobPAIHoloform
   parent: BaseMob
-  name: pAI holoform
-  description: placeholder!!!!! #seriously like this yml is a mess but i just need have it exist for now
+  name: pAI holochassis
+  description: pai-holochassis-description
   save: false
   components:
     - type: PAIHoloform
@@ -45,9 +45,26 @@
       speechVerb: Robotic
       speechSounds: Pai
     - type: TextToSpeech
-    - type: Examiner
+    - type: Item
+      allowDirectHandPickup: false
+      size: Normal
+    - type: RestrictNestingItem
+      doAfter: 1.0
     - type: DoAfter
+    - type: Clothing # either all holoforms get this or it becomes dynamic based on the selection
+      slots:
+        - HEAD
+    - type: Examiner
     - type: Emoting
+    - type: InteractionPopup
+      successChance: 1
+      interactSuccessString: pai-holochassis-pet-success
+      interactSuccessSound:
+        path: /Audio/Voice/Xenoborg/xenoborg_buzz-sigh.ogg
+        params:
+          pitch: 1.2
+          volume: -10
+      messagePerceivedByOthers: pai-holochassis-pet-success-others
     - type: CombatMode # yes this is just to be able to look and move in different directions
     - type: Crawler
       defaultKnockedDuration: 0.0001

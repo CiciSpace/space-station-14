@@ -33,10 +33,12 @@ public sealed partial class PAIHoloformProjectorComponent : Component
     public EntityUid? Anchor;
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? ProjectHoloformSound = new SoundPathSpecifier("/Audio/_Starlight/CosmicCult/door_open.ogg"); // placeholder coscult sounds
+    public SoundSpecifier? ProjectHoloformSound = new SoundPathSpecifier("/Audio/_Starlight/CosmicCult/cosmic_unwield.ogg",
+        AudioParams.Default.WithVolume(1f).WithPitchScale(1.2f).WithVariation(0.1f)); // placeholder coscult sounds
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? RecallHoloformSound = new SoundPathSpecifier("/Audio/_Starlight/CosmicCult/cosmic_unwield.ogg");
+    public SoundSpecifier? RecallHoloformSound = new SoundPathSpecifier("/Audio/_Starlight/CosmicCult/cosmic_unwield.ogg",
+        AudioParams.Default.WithVolume(2f).WithPitchScale(1.5f).WithVariation(0.1f));
 
 
 }
