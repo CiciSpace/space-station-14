@@ -11,10 +11,10 @@
       noRot: true
       sprite: _Starlight/Mobs/Silicon/PAI/cat.rsi
       layers:
-        - state: cat
+        - state: holochassis
           map: ["base"]
           shader: shaded
-        - state: cat-glow
+        - state: holochassis-glow
           map: ["glow"]
           shader: unshaded
     - type: MobMover
@@ -83,11 +83,11 @@
       visuals:
         enum.RotationVisuals.RotationState:
           base:
-            Horizontal: { state: cat_rest }
-            Vertical: { state: cat }
+            Horizontal: { state: holochassis_rest }
+            Vertical: { state: holochassis }
           glow:
-            Horizontal: { state: cat_rest-glow }
-            Vertical: { state: cat-glow }
+            Horizontal: { state: holochassis_rest-glow }
+            Vertical: { state: holochassis-glow }
     - type: MobState
       allowedStates:
         - Alive

@@ -8,15 +8,15 @@
     },
     "states": [
         {
-            "name": "cat",
+            "name": "holochassis",
             "directions": 4
         },
         {
-            "name": "cat-glow",
+            "name": "holochassis-glow",
             "directions": 4
         },
         {
-            "name": "cat_rest",
+            "name": "holochassis_rest",
             "directions": 4,
             "delays": [
                 [
@@ -46,7 +46,7 @@
             ]
         },
         {
-            "name": "cat_rest-glow",
+            "name": "holochassis_rest-glow",
             "directions": 4,
             "delays": [
                 [
@@ -86,9 +86,6 @@
         {
             "name": "equipped-HELMET",
             "directions": 4
-        },
-		{
-            "name": "cat_dead"
         }
     ]
 }

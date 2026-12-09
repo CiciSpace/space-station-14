@@ -9,5 +9,8 @@ namespace Content.Shared._Starlight.PAI;
 public sealed partial class PAIHoloformComponent : Component
 {
     [DataField, AutoNetworkedField]
+    public ProtoId<PAIHolochassisPrototype> Holochassis = "PAIHolochassisCat";
+
+    [DataField, AutoNetworkedField]
     public EntityUid? Projector;
 }

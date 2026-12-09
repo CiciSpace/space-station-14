@@ -1,0 +1,71 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/blob/6edd087e173bda1f2558a9341f9377e9e2b8e226/icons/mob/silicon/pai.dmi, https://github.com/tgstation/tgstation/blob/826708cc0133b6f1cdb4b9d7272e646933707241/icons/mob/clothing/head/pai_head.dmi, https://github.com/tgstation/tgstation/blob/826708cc0133b6f1cdb4b9d7272e646933707241/icons/mob/inhands/pai_item_lh.dmi, and https://github.com/tgstation/tgstation/blob/826708cc0133b6f1cdb4b9d7272e646933707241/icons/mob/inhands/pai_item_rh.dmi. Modified by Ket_Tahaunch for Starlight",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "holochassis",
+            "directions": 4,
+            "delays": [
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ],
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ],
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ],
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ]
+            ]
+        },
+		{		
+            "name": "holochassis-glow",
+            "directions": 4,
+            "delays": [
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ],
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ],
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ],
+                [
+                    0.05,
+                    0.05,
+                    0.1,
+                    0.05
+                ]
+            ]
+        }
+    ]
+}

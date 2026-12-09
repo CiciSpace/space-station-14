@@ -1,0 +1,9 @@
+- type: paiHolochassis
+  id: PAIHolochassisCat
+  name: pai-holochassis-cat
+  sprite: _Starlight/Mobs/Silicon/PAI/cat.rsi
+
+- type: paiHolochassis
+  id: PAIHolochassisCrow
+  name: pai-holochassis-crow
+  sprite: _Starlight/Mobs/Silicon/PAI/crow.rsi

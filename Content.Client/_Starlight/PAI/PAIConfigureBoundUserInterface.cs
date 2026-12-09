@@ -39,7 +39,7 @@ public sealed class PAIConfigureBoundUserInterface : BoundUserInterface
 
     protected override void Dispose(bool disposing)
     {
-        if (_window != null && _window.voicePopup!= null) _window.voicePopup.Close();
+        if (_window != null && _window.VoicePopup!= null) _window.VoicePopup.Close();
         if (disposing == false) return;
         base.Dispose(disposing);
     }

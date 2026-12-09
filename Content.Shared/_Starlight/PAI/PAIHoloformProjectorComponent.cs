@@ -5,9 +5,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Starlight.PAI;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class PAIHoloformProjectorComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public ProtoId<PAIHolochassisPrototype> Holochassis = "PAIHolochassisCat";
+
     [DataField]
     public EntProtoId HoloformPrototype = "MobPAIHoloform";
 

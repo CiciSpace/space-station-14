@@ -79,6 +79,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 
         var holoComp = EnsureComp<PAIHoloformComponent>(holoform);
         holoComp.Projector = deviceUid;
+        holoComp.Holochassis = projector.Holochassis;
         Dirty(holoform, holoComp);
 
         projector.ActiveHoloform = holoform;
@@ -167,6 +168,14 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         _audio.PlayPvs(projector.RecallHoloformSound, Transform(holoform).Coordinates);
 
         QueueDel(holoform);
+    }
+
+    public void RefreshHoloform(EntityUid deviceUid, PAIHoloformProjectorComponent? projector = null)
+    {
+        if (!Resolve(deviceUid, ref projector) || projector.ActiveHoloform is not { } holoform)
+            return;
+
+        _audio.PlayPvs(projector.ProjectHoloformSound, holoform);
     }
 
     private void OnHoloformMindRemoved(EntityUid uid, PAIHoloformComponent comp, MindRemovedMessage args)

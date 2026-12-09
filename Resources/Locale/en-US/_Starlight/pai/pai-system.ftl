@@ -8,6 +8,10 @@ pai-configure-memory = Memory
 pai-configure-directives = Directives
 
 pai-configure-set-voice = Set Silicon Voice
+pai-configure-set-holochassis = Set Holochassis
+
+pai-configure-rename = Rename
+pai-configure-select = Select
 
 pai-holochassis-description = A hard-light holographic avatar representing a pAI. This one appears in the form of a {$chassis}.
 pai-holochassis-inspect = A small shimmering tag displays its owner as {$owner}.

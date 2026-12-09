@@ -37,15 +37,19 @@
                                 HorizontalAlignment="Center"/>
                     <PanelContainer StyleClasses="LowDivider"/>
                     <Control Margin="5"/>
-                    <BoxContainer> <!-- the rename field -->
+                    <BoxContainer> <!-- rename -->
                         <LineEdit Name="RenameLineEdit" HorizontalExpand="True"></LineEdit>
-                        <Button Name="RenameButton" Text="Rename" MinWidth="100"></Button>
+                        <Button Name="RenameButton" Text="{Loc 'pai-configure-rename'}" MinWidth="100"></Button>
                     </BoxContainer>
-                    <BoxContainer> <!-- the voice selector field -->
+                    <BoxContainer> <!-- holochassis selector -->
+                        <RichTextLabel Name="HolochassisPrototypeLabel" HorizontalExpand="True" Text="HolochassisPrototype"></RichTextLabel>
+                        <Button Name="HolochassisSelectButton" Text="{Loc 'pai-configure-select'}" MinWidth="100"></Button>
+                    </BoxContainer>
+                    <BoxContainer> <!-- voice selector -->
                         <RichTextLabel Name="VoicePrototypeLabel" HorizontalExpand="True" Text="VoicePrototype"></RichTextLabel>
-                        <Button Name="VoiceSelectButton" Text="Select" MinWidth="100"></Button>
+                        <Button Name="VoiceSelectButton" Text="{Loc 'pai-configure-select'}" MinWidth="100"></Button>
                     </BoxContainer>
-                    <BoxContainer>
+                    <BoxContainer> <!-- recoloring (maybe to a popout or button? its kinda nice though) -->
                         <ColorSelectorSliders Name="ColorSelector" HorizontalExpand="True"></ColorSelectorSliders>
                     </BoxContainer>
 
@@ -53,9 +57,9 @@
             </ScrollContainer>
 
             <PanelContainer StyleClasses="LowDivider" Margin="20"/>
-            <!-- objectives list -->
+            <!-- directives (soon) -->
             <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                <RichTextLabel Text="Directives: "/>
+                <RichTextLabel Text="{Loc 'pai-configure-directives'}"/>
                 <PanelContainer StyleClasses="PanelDark"
                                 Margin="0 0 10 0"
                                 MinWidth="220"
@@ -67,7 +71,7 @@
 
         </BoxContainer>
 
-        <!-- This thing... I keep it so that its compatible with the old UI code -->
+        <!-- -->
         <cc:Placeholder Name="RolePlaceholder"
                         Access="Public"
                         Visible="False"/>

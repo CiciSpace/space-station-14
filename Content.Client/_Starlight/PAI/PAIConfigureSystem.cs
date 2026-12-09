@@ -15,9 +15,6 @@ public sealed class PAIConfigureSystem : SharedPAIConfigureSystem
         SubscribeLocalEvent<PAIComponent, ComponentStartup>(OnComponentStartup);
         SubscribeLocalEvent<PAIComponent, AfterAutoHandleStateEvent>(OnAfterAutoState);
         SubscribeLocalEvent<PAIComponent, PAIColorChangedEvent>(OnColorChangedEvent);
-
-        SubscribeLocalEvent<PAIHoloformComponent, ComponentStartup>(OnHoloformComponentStartup);
-        SubscribeLocalEvent<PAIHoloformComponent, AfterAutoHandleStateEvent>(OnHoloformAfterAutoState);
     }
 
     private void OnAfterAutoState(Entity<PAIComponent> ent, ref AfterAutoHandleStateEvent args) =>
@@ -29,16 +26,7 @@ public sealed class PAIConfigureSystem : SharedPAIConfigureSystem
     private void OnColorChangedEvent(Entity<PAIComponent> ent, ref PAIColorChangedEvent args) =>
         RefreshScreenColor(ent);
 
-    private void OnHoloformComponentStartup(EntityUid uid, PAIHoloformComponent comp, ComponentStartup args) =>
-        RefreshHoloformColor((uid, comp));
-
-    private void OnHoloformAfterAutoState(EntityUid uid, PAIHoloformComponent comp, ref AfterAutoHandleStateEvent args) =>
-        RefreshHoloformColor((uid, comp));
-
-
-
-
-    private void RefreshScreenColor(Entity<PAIComponent> ent)
+    public void RefreshScreenColor(Entity<PAIComponent> ent)
     {
         if (TryComp<PAIHoloformProjectorComponent>(ent, out var holoformProjector))
         {
@@ -60,7 +48,7 @@ public sealed class PAIConfigureSystem : SharedPAIConfigureSystem
         }
     }
 
-    private void RefreshHoloformColor(Entity<PAIHoloformComponent> ent)
+    public void RefreshHoloformColor(Entity<PAIHoloformComponent> ent)
     {
         // it probably shouldn't work like this and instead should be set by the configure event?
         if (ent.Comp.Projector is not { } projector ||

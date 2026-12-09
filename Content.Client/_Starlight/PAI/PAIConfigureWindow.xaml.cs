@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Client._Starlight.Lobby.UI;
 using Content.Client._Starlight.TextToSpeech;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._Starlight.PAI;
 using Content.Shared._Starlight.TextToSpeech;
 using Content.Shared.CCVar;
 using Content.Shared.NameIdentifier;
@@ -27,6 +28,7 @@ public sealed partial class PAIConfigureWindow : FancyWindow
     private readonly TextToSpeechSystem _tts;
 
     public Action<string>? RenameButtonPressed;
+    public Action<PAIHolochassisPrototype>? SelectedHolochassis;
     public Action<VoicePrototype>? SelectedVoice;
     public Action<Color>? SelectedColor;
     private string _lastValidName;
@@ -34,7 +36,8 @@ public sealed partial class PAIConfigureWindow : FancyWindow
     private readonly int _maxNameLength;
     private EntityUid _entity;
 
-    public readonly PAIConfigureVoicePopup voicePopup;
+    public readonly PAIConfigureHoloformPopup HoloformPopup;
+    public readonly PAIConfigureVoicePopup VoicePopup;
 
     public PAIConfigureWindow()
     {
@@ -44,8 +47,8 @@ public sealed partial class PAIConfigureWindow : FancyWindow
         _nameModifier = _entManager.System<NameModifierSystem>();
         _tts = _entManager.System<TextToSpeechSystem>();
 
-        PAIConfigureTabs.SetTabTitle(0, Loc.GetString("pai-system-configure-customize"));
-        PAIConfigureTabs.SetTabTitle(1, Loc.GetString("pai-system-configure-memory"));
+        PAIConfigureTabs.SetTabTitle(0, Loc.GetString("pai-configure-customize"));
+        PAIConfigureTabs.SetTabTitle(1, Loc.GetString("pai-configure-memory"));
 
         _maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
         _lastValidName = RenameLineEdit.Text;
@@ -54,13 +57,20 @@ public sealed partial class PAIConfigureWindow : FancyWindow
 
         RenameLineEdit.OnTextChanged += OnNameChanged;
 
+        HoloformPopup = new();
+        HoloformPopup.SelectedHolochassis += OnHolochassisChanged;
 
-        voicePopup = new();
-        voicePopup.SelectedVoice += OnVoiceChanged;
+        HolochassisSelectButton.OnPressed += _ =>
+        {
+            HoloformPopup.OpenCentered();
+        };
+
+        VoicePopup = new();
+        VoicePopup.SelectedVoice += OnVoiceChanged;
 
         VoiceSelectButton.OnPressed += _ =>
         {
-            voicePopup.OpenCentered();
+            VoicePopup.OpenCentered();
         };
 
         ColorSelector.OnColorChanged += OnColorChanged;
@@ -89,8 +99,8 @@ public sealed partial class PAIConfigureWindow : FancyWindow
             if (textToSpeechComponent.VoicePrototypeId is not null)
             {
                 _protoManager.TryIndex(textToSpeechComponent.VoicePrototypeId, out VoicePrototype? voice);
-                if (voice != null) VoicePrototypeLabel.Text = "Voice: " + Loc.GetString(voice.Name);
-                if (voice != null) voicePopup.SelectHighlightedVoice(voice);
+                if (voice != null) VoicePrototypeLabel.Text = "Voice: " + Loc.GetString(voice.Name); // todo: don't do it like this, its bad for loc
+                if (voice != null) VoicePopup.SelectHighlightedVoice(voice);
             }
             else
             {
@@ -121,6 +131,11 @@ public sealed partial class PAIConfigureWindow : FancyWindow
 
         _lastValidName = obj.Control.Text;
         obj.Control.Text = _lastValidName;
+    }
+
+    private void OnHolochassisChanged(PAIHolochassisPrototype holochassis)
+    {
+        SelectedHolochassis?.Invoke(holochassis);
     }
 
     private void OnVoiceChanged(VoicePrototype voice)

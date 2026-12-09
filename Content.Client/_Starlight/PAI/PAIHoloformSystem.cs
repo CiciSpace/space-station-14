@@ -2,16 +2,26 @@
 using Content.Client._Starfall.Particles;
 using Content.Shared._Starfall.Particles;
 using Content.Shared._Starlight.PAI;
+using Content.Shared.Coordinates;
 using Content.Shared.PAI;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Client._Starlight.PAI;
 
 public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 {
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
     [Dependency] private readonly ParticleSystem _particles = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IEyeManager _eye = default!;
+    [Dependency] private readonly PAIConfigureSystem _paiConfigure = default!; // well, this works? i don't like this solution that much either
+    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private readonly AppearanceSystem _appearance = default!;
 
     private readonly Dictionary<EntityUid, ActiveEmitter> _emitters = new();
 
@@ -19,13 +29,43 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<PAIHoloformComponent, ComponentInit>(OnHoloformInit); // so this might be init instead of startup because i was already subscribed........ :fearful:
-        // i'll need to pull from the same one, maybe when i get to a broader scope pai system
+        SubscribeLocalEvent<PAIHoloformComponent, ComponentStartup>(OnHoloformStartup);
         SubscribeLocalEvent<PAIHoloformComponent, ComponentShutdown>(OnHoloformShutdown);
+        SubscribeLocalEvent<PAIHoloformComponent, AfterAutoHandleStateEvent>(OnHoloformAfterAutoState);
+
+        // there's no projector system, so this is fine here i'd imagine
+        SubscribeLocalEvent<PAIHoloformProjectorComponent, AfterAutoHandleStateEvent>(OnProjectorAfterAutoState);
     }
 
-    private void OnHoloformInit(EntityUid uid, PAIHoloformComponent comp, ComponentInit args)
+    private void OnHoloformAfterAutoState(EntityUid uid, PAIHoloformComponent comp, ref AfterAutoHandleStateEvent args)
     {
+        RefreshHoloformVisuals(uid, comp);
+        _paiConfigure.RefreshHoloformColor((uid, comp));
+
+    }
+
+    private void OnProjectorAfterAutoState(EntityUid uid, PAIHoloformProjectorComponent comp, ref AfterAutoHandleStateEvent args)
+    {
+        if (comp.ActiveHoloform is not { } holoform ||
+            !TryComp<PAIHoloformComponent>(holoform, out var holoformComp))
+        {
+            return;
+        }
+        if (holoformComp.Holochassis != comp.Holochassis) ;
+        {
+            holoformComp.Holochassis = comp.Holochassis;
+            var color = Color.LimeGreen;
+            if (TryComp<PAIComponent>(uid, out var paiComp))
+                color = paiComp.PAIColor;
+            _particles.SpawnEffect("PAIHoloformSpawn", _transform.GetMapCoordinates(holoform), colorOverride: color);
+            RefreshHoloformVisuals(holoform, holoformComp);
+        }
+
+    }
+
+    private void OnHoloformStartup(EntityUid uid, PAIHoloformComponent comp, ComponentStartup args)
+    {
+        _paiConfigure.RefreshHoloformColor((uid, comp));
         var holoformCoords = _transform.GetMapCoordinates(uid);
 
         var emitter = _particles.SpawnEffect("PAIHoloformTether", holoformCoords, attachedEntity: uid);
@@ -64,6 +104,32 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             _particles.RemoveParticle(emitter);
         }
 
+    }
+
+    private void RefreshHoloformVisuals(EntityUid uid, PAIHoloformComponent comp)
+    {
+        if (!TryComp<SpriteComponent>(uid, out var sprite))
+            return;
+
+        if (!_prototype.TryIndex(comp.Holochassis, out var chassis))
+            return;
+
+        // so maybe they all should be in one giant rsi? i dunno, borgs kinda do this
+        var rsiPath = new ResPath("/Textures") / chassis.Sprite;
+        if (!_resourceCache.TryGetResource<RSIResource>(rsiPath, out var rsiRes))
+            return;
+
+        if (_sprite.LayerMapTryGet((uid, sprite), "base", out var baseLayer, false))
+            _sprite.LayerSetRsi((uid, sprite), baseLayer, rsiRes.RSI, "holochassis");
+
+        if (_sprite.LayerMapTryGet((uid, sprite), "glow", out var glowLayer, false))
+            _sprite.LayerSetRsi((uid, sprite), glowLayer, rsiRes.RSI, "holochassis-glow");
+
+        if (TryComp<AppearanceComponent>(uid, out var appearance))
+            _appearance.QueueUpdate(uid, appearance);
+
+
+        _paiConfigure.RefreshHoloformColor((uid, comp));
     }
 
     public override void Update(float frameTime)
