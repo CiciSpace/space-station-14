@@ -16,7 +16,7 @@
             "directions": 4
         },
         {
-            "name": "holochassis_rest",
+            "name": "holochassis-rest",
             "directions": 4,
             "delays": [
                 [
@@ -46,7 +46,7 @@
             ]
         },
         {
-            "name": "holochassis_rest-glow",
+            "name": "holochassis-rest-glow",
             "directions": 4,
             "delays": [
                 [

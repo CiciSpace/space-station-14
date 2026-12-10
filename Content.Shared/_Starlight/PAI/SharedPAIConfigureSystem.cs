@@ -1,22 +1,30 @@
-﻿using Content.Shared.Toggleable;
+﻿using Robust.Shared.Audio.Systems;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Starlight.PAI;
+using Content.Shared.Toggleable;
+using Content.Shared.Light;
 using Content.Shared.PAI;
 
 
 public abstract partial class SharedPAIConfigureSystem : EntitySystem
 {
+    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
+    [Dependency] private readonly IPrototypeManager _protoManager = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
     public override void Initialize()
     {
         base.Initialize();
         Subs.BuiEvents<PAIComponent>(PAIConfigureUiKey.Key, subs =>
         {
             subs.Event<PAISelectColorBuiMessage>(OnPAIColorChanged);
+            subs.Event<PAISelectHolochassisBuiMessage>(OnPAIHolochassisChanged);
         });
 
         SubscribeLocalEvent<PAIComponent, BoundUserInterfaceCheckRangeEvent>(OnBoundUserInterfaceCheckRangeEvent);
     }
 
+    // i forgot i made this
     public Entity<PAIHoloformComponent>? HoloformFromPAI(Entity<PAIComponent> ent)
     {
         if (!TryComp<PAIHoloformProjectorComponent>(ent, out var projector) ||
@@ -28,7 +36,6 @@ public abstract partial class SharedPAIConfigureSystem : EntitySystem
 
         return (holoform, holoComp);
     }
-
 
     private void OnBoundUserInterfaceCheckRangeEvent(EntityUid uid, PAIComponent component, ref BoundUserInterfaceCheckRangeEvent args)
     {
@@ -46,7 +53,35 @@ public abstract partial class SharedPAIConfigureSystem : EntitySystem
         ent.Comp.PAIColor = args.Color;
         Dirty(ent, ent.Comp);
 
+        if (TryComp<PAIHoloformProjectorComponent>(ent, out var projector) &&
+            projector.ActiveHoloform is { } holoform)
+        {
+            _pointLight.SetColor(holoform, args.Color);
+        }
+
         var ev = new PAIColorChangedEvent(args.Color);
         RaiseLocalEvent(ent, ref ev);
+    }
+
+    private void OnPAIHolochassisChanged(Entity<PAIComponent> ent, ref PAISelectHolochassisBuiMessage args)
+    {
+        if (!TryComp<PAIHoloformProjectorComponent>(ent, out var projector))
+            return;
+
+        _protoManager.TryIndex(args.HolochassisId, out PAIHolochassisPrototype? holochassisPrototype);
+        if (holochassisPrototype is not null)
+        {
+
+            projector.Holochassis = holochassisPrototype;
+            Dirty(ent, projector);
+
+            if (projector.ActiveHoloform is { } holoform &&
+                TryComp<PAIHoloformComponent>(holoform, out var holoformComp))
+            {
+                holoformComp.Holochassis = holochassisPrototype;
+                Dirty(holoform, holoformComp);
+                _audio.PlayPvs(projector.ProjectHoloformSound, holoform);
+            }
+        }
     }
 }

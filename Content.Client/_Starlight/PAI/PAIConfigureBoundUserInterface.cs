@@ -31,6 +31,11 @@ public sealed class PAIConfigureBoundUserInterface : BoundUserInterface
             SendMessage(new PAISelectVoiceBuiMessage(voice.ID));
         };
 
+        _window.SelectedHolochassis += holochassis =>
+        {
+            SendMessage(new PAISelectHolochassisBuiMessage(holochassis.ID));
+        };
+
         _window.SelectedColor += color =>
         {
             SendPredictedMessage(new PAISelectColorBuiMessage(color));

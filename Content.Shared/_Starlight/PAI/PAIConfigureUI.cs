@@ -21,6 +21,12 @@ public sealed class PAISelectVoiceBuiMessage(string voiceId) : BoundUserInterfac
 }
 
 [Serializable, NetSerializable]
+public sealed class PAISelectHolochassisBuiMessage(string holochassisId) : BoundUserInterfaceMessage
+{
+    public string HolochassisId = holochassisId;
+}
+
+[Serializable, NetSerializable]
 public sealed class PAISelectColorBuiMessage(Color color) : BoundUserInterfaceMessage
 {
     public Color Color = color;

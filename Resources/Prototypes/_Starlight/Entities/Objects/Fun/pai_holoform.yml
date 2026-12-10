@@ -45,15 +45,35 @@
       speechVerb: Robotic
       speechSounds: Pai
     - type: TextToSpeech
-    - type: Item
+    - type: Item # all holoforms should have inhands
       allowDirectHandPickup: false
       size: Normal
+      inhandVisuals:
+        left:
+          - state: inhand-left
+            mapKeys: [ "inhand-base" ]
+          - state: inhand-left-glow
+            shader: unshaded
+            mapKeys: [ "inhand-glow" ]
+        right:
+          - state: inhand-right
+            mapKeys: [ "inhand-base" ]
+          - state: inhand-right-glow
+            shader: unshaded
+            mapKeys: [ "inhand-glow" ]
     - type: RestrictNestingItem
       doAfter: 1.0
     - type: DoAfter
-    - type: Clothing # either all holoforms get this or it becomes dynamic based on the selection
+    - type: Clothing # all holoforms should helmet visuals
       slots:
-        - HEAD
+        - head
+      clothingVisuals:
+        head:
+          - state: equipped-HELMET
+            mapKeys: [ "worn-base" ]
+          - state: equipped-HELMET-glow
+            shader: unshaded
+            mapKeys: [ "worn-glow" ]
     - type: Examiner
     - type: Emoting
     - type: InteractionPopup
@@ -83,10 +103,10 @@
       visuals:
         enum.RotationVisuals.RotationState:
           base:
-            Horizontal: { state: holochassis_rest }
+            Horizontal: { state: holochassis-rest }
             Vertical: { state: holochassis }
           glow:
-            Horizontal: { state: holochassis_rest-glow }
+            Horizontal: { state: holochassis-rest-glow }
             Vertical: { state: holochassis-glow }
     - type: MobState
       allowedStates:

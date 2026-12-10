@@ -94,13 +94,27 @@ public sealed partial class PAIConfigureWindow : FancyWindow
             RenameLineEdit.Text = _entManager.GetComponent<MetaDataComponent>(_entity).EntityName;
         }
 
+        if (_entManager.TryGetComponent<PAIHoloformProjectorComponent>(_entity, out var projectorComponent))
+        {
+            _protoManager.TryIndex(projectorComponent.Holochassis, out PAIHolochassisPrototype? holochassis);
+            if (holochassis != null)
+            {
+                HolochassisPrototypeLabel.Text = "Holochassis: " + Loc.GetString(holochassis.Name); // ...
+                HoloformPopup.SelectHighlightedHolochassis(holochassis);
+            }
+        }
+
         if (_entManager.TryGetComponent<TextToSpeechComponent>(_entity, out var textToSpeechComponent))
         {
             if (textToSpeechComponent.VoicePrototypeId is not null)
             {
                 _protoManager.TryIndex(textToSpeechComponent.VoicePrototypeId, out VoicePrototype? voice);
-                if (voice != null) VoicePrototypeLabel.Text = "Voice: " + Loc.GetString(voice.Name); // todo: don't do it like this, its bad for loc
-                if (voice != null) VoicePopup.SelectHighlightedVoice(voice);
+                if (voice != null)
+                {
+                    VoicePrototypeLabel.Text = "Voice: " + Loc.GetString(voice.Name); // todo: don't do it like this, its bad for loc
+                    VoicePopup.SelectHighlightedVoice(voice);
+                }
+
             }
             else
             {
@@ -135,6 +149,7 @@ public sealed partial class PAIConfigureWindow : FancyWindow
 
     private void OnHolochassisChanged(PAIHolochassisPrototype holochassis)
     {
+        HolochassisPrototypeLabel.Text = "Holochassis: " + Loc.GetString(holochassis.Name);
         SelectedHolochassis?.Invoke(holochassis);
     }
 

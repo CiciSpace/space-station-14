@@ -18,4 +18,4 @@ pai-holochassis-inspect = A small shimmering tag displays its owner as {$owner}.
 
 pai-holochassis-pet-success = You gently pat {THE($target)} on the head, eliciting an off-putting buzzing from its holographic field.
 pai-holochassis-pet-success-other = { CAPITALIZE(THE($user)) } gently pats {THE($target)} on the head, eliciting an off-putting buzzing from its holographic field.
-pai-holochassis-pet-success-target { CAPITALIZE(THE($user)) } gently pats you on the head, eliciting an off-putting buzzing from your holographic field.
+pai-holochassis-pet-success-target = { CAPITALIZE(THE($user)) } gently pats you on the head, eliciting an off-putting buzzing from your holographic field.
