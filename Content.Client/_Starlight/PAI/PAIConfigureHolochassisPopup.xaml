@@ -1,16 +1,16 @@
-﻿<windows:PAIConfigureHoloformPopup
+﻿<windows:PAIConfigureHolochassisPopup
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:windows="clr-namespace:Content.Client._Starlight.PAI"
     Title="{Loc 'pai-configure-set-holochassis'}"
-    MinWidth="500"
+    MinWidth="250"
     MinHeight="170"
-    SetHeight="700"
+    SetHeight="250"
 >
     <PanelContainer StyleClasses="PanelDark"
-                    Margin="10 0 10 10"
+                    Margin="10 10 7 10"
                     HorizontalExpand="True"
                     VerticalExpand="True">
         <BoxContainer Name="HolochassisPickerSlot" Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True"/>
     </PanelContainer>
-</windows:PAIConfigureHoloformPopup>
+</windows:PAIConfigureHolochassisPopup>

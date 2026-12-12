@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._Starlight.PAI;
 
 [GenerateTypedNameReferences]
-public sealed partial class PAIConfigureHoloformPopup : FancyWindow
+public sealed partial class PAIConfigureHolochassisPopup : FancyWindow
 {
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IPrototypeManager _protoManager = default!;
@@ -17,7 +17,7 @@ public sealed partial class PAIConfigureHoloformPopup : FancyWindow
 
     public Action<PAIHolochassisPrototype>? SelectedHolochassis;
 
-    public PAIConfigureHoloformPopup()
+    public PAIConfigureHolochassisPopup()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
@@ -28,7 +28,7 @@ public sealed partial class PAIConfigureHoloformPopup : FancyWindow
                 .EnumeratePrototypes<PAIHolochassisPrototype>()
         ];
         _holochassisPicker = new HolochassisPicker(_holochassisOptions) { Visible = true };
-        _holochassisPicker.OnChassisSelected += voice => SelectedHolochassis?.Invoke(voice);
+        _holochassisPicker.OnHolochassisSelected += voice => SelectedHolochassis?.Invoke(voice);
 
         HolochassisPickerSlot.AddChild(_holochassisPicker);
     }

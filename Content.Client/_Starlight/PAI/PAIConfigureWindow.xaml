@@ -1,13 +1,14 @@
-﻿<windows:PAIConfigureWindow
-                      xmlns="https://spacestation14.io"
-                      xmlns:cc="clr-namespace:Content.Client.UserInterface.Controls"
-                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                      xmlns:sl="clr-namespace:Content.Client._Starlight.Character.Info.UI"
-                      xmlns:windows="clr-namespace:Content.Client._Starlight.PAI"
-                      Title="{Loc 'pai-configure-title'}"
-                      MinWidth="900"
-                      MinHeight="520">
+﻿
+<windows:PAIConfigureWindow
+    xmlns="https://spacestation14.io"
+    xmlns:cc="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:sl="clr-namespace:Content.Client._Starlight.Character.Info.UI"
+    xmlns:windows="clr-namespace:Content.Client._Starlight.PAI"
+    Title="{Loc 'pai-configure-title'}"
+    MinWidth="350"
+    MinHeight="550">
 <TabContainer Name="PAIConfigureTabs" Access="Public" VerticalExpand="True">
     <BoxContainer Orientation="Vertical" Margin="15 15 15 10">
 
@@ -30,11 +31,20 @@
                                    HorizontalAlignment="Center"
                                    Text="Owner Name"/>
                     <PanelContainer StyleClasses="LowDivider"/>
-                    <SpriteView Name="DeviceSprite"
-                                Access="Public"
-                                OverrideDirection="South"
-                                Scale="4 4"
-                                HorizontalAlignment="Center"/>
+                    <BoxContainer Orientation="Horizontal">
+                        <SpriteView Name="DeviceSprite"
+                                    Access="Public"
+                                    OverrideDirection="South"
+                                    Scale="4 4"
+                                    HorizontalAlignment="Center"
+                                    HorizontalExpand="True"/>
+                        <LayeredTextureRect Name="HolochassisLayeredTexture"
+                                    Access="Public"
+                                    TextureScale="4 4"
+                                    Stretch="KeepAspectCentered"
+                                    HorizontalExpand="True"
+                                    HorizontalAlignment="Center"/>
+                    </BoxContainer>
                     <PanelContainer StyleClasses="LowDivider"/>
                     <Control Margin="5"/>
                     <BoxContainer> <!-- rename -->
@@ -56,19 +66,6 @@
                 </BoxContainer>
             </ScrollContainer>
 
-            <PanelContainer StyleClasses="LowDivider" Margin="20"/>
-            <!-- directives (soon) -->
-            <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                <RichTextLabel Text="{Loc 'pai-configure-directives'}"/>
-                <PanelContainer StyleClasses="PanelDark"
-                                Margin="0 0 10 0"
-                                MinWidth="220"
-                                HorizontalExpand="True"
-                                VerticalExpand="True">
-                </PanelContainer>
-
-            </BoxContainer>
-
         </BoxContainer>
 
         <!-- -->
@@ -88,6 +85,19 @@
                 <sl:CharacterOOCInfoControl Name="InfoOOC" Access="Public" Margin="10"/>
             </ScrollContainer>
         </PanelContainer>
+    </BoxContainer>
+    <BoxContainer>
+        <PanelContainer StyleClasses="LowDivider" Margin="20"/>
+        <!-- directives (soon) -->
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+            <RichTextLabel Text="{Loc 'pai-configure-directives'}"/>
+            <PanelContainer StyleClasses="PanelDark"
+                            Margin="0 0 10 0"
+                            MinWidth="220"
+                            HorizontalExpand="True"
+                            VerticalExpand="True">
+            </PanelContainer>
+        </BoxContainer>
     </BoxContainer>
 </TabContainer>
 </windows:PAIConfigureWindow>

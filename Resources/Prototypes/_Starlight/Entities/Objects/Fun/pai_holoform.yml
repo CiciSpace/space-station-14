@@ -64,6 +64,7 @@
     - type: RestrictNestingItem
       doAfter: 1.0
     - type: DoAfter
+    - type: Climbing
     - type: Clothing # all holoforms should helmet visuals
       slots:
         - head

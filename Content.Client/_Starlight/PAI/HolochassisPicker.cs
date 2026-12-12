@@ -20,10 +20,10 @@ public sealed class HolochassisPicker : BoxContainer
         Margin = new Thickness(0, 0, 4, 0),
     };
 
-    private readonly List<(PAIHolochassisPrototype Chassis, ContainerButton Card, LayeredTextureRect Preview)> _cards = new();
+    private readonly List<(PAIHolochassisPrototype Holochassis, ContainerButton Card, LayeredTextureRect Preview)> _cards = new();
 
     private ProtoId<PAIHolochassisPrototype>? _selected;
-    public event Action<PAIHolochassisPrototype>? OnChassisSelected;
+    public event Action<PAIHolochassisPrototype>? OnHolochassisSelected;
 
     public HolochassisPicker(List<PAIHolochassisPrototype> chassisList)
     {
@@ -41,11 +41,11 @@ public sealed class HolochassisPicker : BoxContainer
             Children = { _list },
         });
 
-        foreach (var chassis in chassisList.OrderBy(c => Loc.GetString(c.Name)))
-            AddCard(chassis);
+        foreach (var holochassis in chassisList.OrderBy(c => Loc.GetString(c.Name)))
+            AddCard(holochassis);
     }
 
-    private void AddCard(PAIHolochassisPrototype chassis)
+    private void AddCard(PAIHolochassisPrototype holochassis)
     {
         var preview = new LayeredTextureRect
         {
@@ -54,7 +54,7 @@ public sealed class HolochassisPicker : BoxContainer
             Stretch = TextureRect.StretchMode.KeepAspectCentered,
         };
 
-        UpdatePreviewLayers(preview, chassis);
+        UpdatePreviewLayers(preview, holochassis);
 
         var card = new ContainerButton
         {
@@ -72,7 +72,7 @@ public sealed class HolochassisPicker : BoxContainer
                         preview,
                         new Label
                         {
-                            Text = Loc.GetString(chassis.Name),
+                            Text = Loc.GetString(holochassis.Name),
                             StyleClasses = { "TraitsEntryNameLabel" },
                             HorizontalExpand = true,
                         },
@@ -83,19 +83,19 @@ public sealed class HolochassisPicker : BoxContainer
 
         card.OnPressed += _ =>
         {
-            if (_selected == chassis.ID)
+            if (_selected == holochassis.ID)
                 return;
-            Select(chassis.ID);
-            OnChassisSelected?.Invoke(chassis);
+            Select(holochassis.ID);
+            OnHolochassisSelected?.Invoke(holochassis);
         };
 
-        _cards.Add((chassis, card, preview));
+        _cards.Add((holochassis, card, preview));
         _list.AddChild(card);
     }
 
-    private void UpdatePreviewLayers(LayeredTextureRect preview, PAIHolochassisPrototype chassis)
+    private void UpdatePreviewLayers(LayeredTextureRect preview, PAIHolochassisPrototype holochassis)
     {
-        var rsiPath = new ResPath("/Textures") / chassis.Sprite;
+        var rsiPath = new ResPath("/Textures") / holochassis.Sprite;
         if (!_resourceCache.TryGetResource<RSIResource>(rsiPath, out var rsiRes))
             return;
 
@@ -110,12 +110,12 @@ public sealed class HolochassisPicker : BoxContainer
         preview.Textures = textures; // so uh. not sure if i can set the glow color
     }
 
-    public void Select(ProtoId<PAIHolochassisPrototype>? chassisId)
+    public void Select(ProtoId<PAIHolochassisPrototype>? holochassisId)
     {
-        _selected = chassisId;
-        foreach (var (chassis, card, _) in _cards)
+        _selected = holochassisId;
+        foreach (var (holochassis, card, _) in _cards)
         {
-            if (chassis.ID == chassisId)
+            if (holochassis.ID == holochassisId)
                 card.AddStyleClass(MarkingCard.StyleClassPicked);
             else
                 card.RemoveStyleClass(MarkingCard.StyleClassPicked);
