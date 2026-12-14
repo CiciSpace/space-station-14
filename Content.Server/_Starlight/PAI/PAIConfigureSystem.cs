@@ -54,11 +54,11 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
         if (metaData.EntityName.Equals(name, StringComparison.InvariantCulture))
             return;
 
-        _adminLog.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(args.Actor):player} set their pAI name to: {name}");
-        _metaData.SetEntityName(ent, name, metaData, false);
+        _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(args.Actor):player} set their own pAI name to: {name}");
+        _metaData.SetEntityName(ent, name, metaData, true);
         if (HoloformFromPAI(ent) is { } holoform)
         {
-            _metaData.SetEntityName(holoform, name, raiseEvents: false);
+            _metaData.SetEntityName(holoform, name, raiseEvents: true);
         }
 
     }

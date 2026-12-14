@@ -4,6 +4,7 @@ using Content.Client.Hands.Systems;
 using Content.Shared._Starfall.Particles;
 using Content.Shared._Starlight.PAI;
 using Content.Shared.Clothing;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
@@ -19,20 +20,20 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._Starlight.PAI;
 
-public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
+public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly ParticleSystem _particles = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly PAIConfigureSystem _paiConfigure = default!; // well, this works? i don't like this solution that much either
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly AppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly ClothingSystem _clothing = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly HandsSystem _hands = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private ParticleSystem _particles = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private PAIConfigureSystem _paiConfigure = default!; // well, this works? i don't like this solution that much either
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    //[Dependency] private ClothingSystem _clothing = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    //[Dependency] private readonly HandsSystem _hands = default!;
 
     private readonly Dictionary<EntityUid, ActiveEmitter> _emitters = new();
 
@@ -40,8 +41,8 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<PAIHoloformComponent, ComponentStartup>(OnHoloformStartup);
-        SubscribeLocalEvent<PAIHoloformComponent, ComponentShutdown>(OnHoloformShutdown);
+        SubscribeLocalEvent<PAIHoloformComponent, ComponentStartup>(OnHoloformStartupClient);
+        SubscribeLocalEvent<PAIHoloformComponent, ComponentShutdown>(OnHoloformShutdownClient);
         SubscribeLocalEvent<PAIHoloformComponent, AfterAutoHandleStateEvent>(OnHoloformAfterAutoState);
         SubscribeLocalEvent<PAIHoloformComponent, AppearanceChangeEvent>(OnHoloformAppearanceChange);
 
@@ -95,7 +96,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         {
             return;
         }
-        if (holoformComp.Holochassis != comp.Holochassis) ;
+        if (holoformComp.Holochassis != comp.Holochassis)
         {
             holoformComp.Holochassis = comp.Holochassis;
             var color = Color.LimeGreen;
@@ -107,7 +108,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 
     }
 
-    private void OnHoloformStartup(EntityUid uid, PAIHoloformComponent comp, ComponentStartup args)
+    private void OnHoloformStartupClient(EntityUid uid, PAIHoloformComponent comp, ComponentStartup args)
     {
         _paiConfigure.RefreshHoloformColor((uid, comp));
         var holoformCoords = _transform.GetMapCoordinates(uid);
@@ -130,7 +131,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 
     }
 
-    private void OnHoloformShutdown(EntityUid uid, PAIHoloformComponent comp, ComponentShutdown args)
+    private void OnHoloformShutdownClient(EntityUid uid, PAIHoloformComponent comp, ComponentShutdown args)
     {
         var color = Color.LimeGreen;
         if (comp.Projector is { } device)
@@ -165,6 +166,11 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             return;
 
         _sprite.SetBaseRsi((uid, sprite), rsiRes.RSI); // i can just do this instead of layers now that they are standard
+
+        if (TryComp<ItemComponent>(uid, out var item))
+        {
+            _item.VisualsChanged(uid);
+        }
 
         _paiConfigure.RefreshHoloformColor((uid, comp));
     }
@@ -232,13 +238,14 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         foreach (var (holoUid, emitter) in _emitters)
         {
             if (!TryComp<PAIHoloformComponent>(holoUid, out var holoformComp) ||
-                !TryComp<TransformComponent>(holoUid, out var holochassisTransform) ||
                 holoformComp.Projector is not { } device ||
-                !TryComp<PAIHoloformProjectorComponent>(device, out var projector) ||
-                !TryComp<TransformComponent>(device, out var deviceTransform))
+                !TryComp<PAIHoloformProjectorComponent>(device, out var projector))
             {
                 continue;
             }
+
+            var holochassisTransform = Transform(holoUid);
+            var deviceTransform = Transform(device);
 
             var holoPos = _transform.GetWorldPosition(holochassisTransform);
             var devicePos = _transform.GetWorldPosition(deviceTransform);

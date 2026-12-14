@@ -11,10 +11,10 @@ namespace Content.Shared._Starlight.PAI;
 
 public abstract partial class SharedPAIHoloformSystem : EntitySystem
 {
-    [Dependency] private MetaDataSystem _metaData = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly INetManager _net = default!;
+    //[Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -28,15 +28,15 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
         var query = EntityQueryEnumerator<PAIHoloformComponent, TransformComponent, PhysicsComponent>();
         while (query.MoveNext(out var holoUid, out var holoComp, out var holoXform, out var holoPhysics))
         {
-            if (holoComp.Projector is not { } device ||
-                !TryComp<PAIHoloformProjectorComponent>(device, out var projector) ||
-                !TryComp<TransformComponent>(device, out var deviceXform))
+            if (holoComp.Projector is not { } device || !TryComp<PAIHoloformProjectorComponent>(device, out var projector))
             {
                 continue;
             }
 
             if (projector.Anchor is not { } anchor || !Exists(anchor))
                 continue;
+            var deviceXform = Transform(device);
+
             // not so sure about doing it like this. manual parenting
             var deviceCoords = _transform.GetMapCoordinates(deviceXform);
             _transform.SetMapCoordinates(anchor, deviceCoords);

@@ -4,10 +4,12 @@ using Content.Server.Actions;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
+using Content.Shared._Starlight.Language.Components;
 using Content.Shared._Starlight.PAI;
 using Content.Shared._Starlight.TextToSpeech;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Rotation;
 using Robust.Shared.Audio.Systems;
@@ -17,16 +19,16 @@ using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._Starlight.PAI;
 
-public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
+public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
 {
     [Dependency] private MetaDataSystem _metaData = default!;
-    [Dependency] private readonly ActionsSystem _actions = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedJointSystem _joints = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ToggleableGhostRoleSystem _togglableGhostRole = default!;
+    [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedJointSystem _joints = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ToggleableGhostRoleSystem _togglableGhostRole = default!;
 
     public override void Initialize()
     {
@@ -35,11 +37,14 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 
         SubscribeLocalEvent<PAIHoloformProjectorComponent, MapInitEvent>(OnMapInitEvent);
         SubscribeLocalEvent<PAIHoloformProjectorComponent, PAIToggleHoloformActionEvent>(OnHoloformToggleAction);
-        SubscribeLocalEvent<PAIHoloformProjectorComponent, EntityTerminatingEvent>(OnEntityTerminingEvent);
+        SubscribeLocalEvent<PAIHoloformProjectorComponent, EntityTerminatingEvent>(OnProjectorTerminating,
+            before: new[] { typeof(SharedMindSystem) });
 
+        SubscribeLocalEvent<PAIHoloformComponent, EntityTerminatingEvent>(OnHoloformTerminating,
+            before: new[] { typeof(SharedMindSystem) });
         SubscribeLocalEvent<PAIHoloformComponent, PAIToggleHoloformActionEvent>(OnHoloformToggleAction);
         SubscribeLocalEvent<PAIHoloformComponent, ComponentShutdown>(
-            OnHoloformShutdown,
+            OnHoloformShutdownServer,
             before: new[] { typeof(SharedActionsSystem) });
         // welp i tried at least
         SubscribeLocalEvent<PAIHoloformComponent, MindRemovedMessage>(OnHoloformMindRemoved);
@@ -134,15 +139,24 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             _physics.SetSleepingAllowed(holoform, physicsComp, false);
         }
 
-
-        _metaData.SetEntityName(holoform, MetaData(deviceUid).EntityName);
-
         if (TryComp<TextToSpeechComponent>(deviceUid, out var textToSpeech) &&
             TryComp<TextToSpeechComponent>(holoform, out var holoformTextToSpeech))
         {
             holoformTextToSpeech.VoicePrototypeId = textToSpeech.VoicePrototypeId;
             Dirty(holoform, holoformTextToSpeech);
         }
+
+        if (TryComp<LanguageSpeakerComponent>(deviceUid, out var deviceLanguage) &&
+            TryComp<LanguageSpeakerComponent>(holoform, out var holochassisLanguage))
+        {
+            holochassisLanguage.SpokenLanguages = deviceLanguage.SpokenLanguages;
+            holochassisLanguage.UnderstoodLanguages = deviceLanguage.UnderstoodLanguages;
+            holochassisLanguage.CurrentLanguage = deviceLanguage.CurrentLanguage;
+            Dirty(holoform, holochassisLanguage);
+        }
+
+        _metaData.SetEntityName(holoform, MetaData(deviceUid).EntityName);
+
 
         if (TryComp<ToggleableGhostRoleComponent>(deviceUid, out var toggleable))
             _togglableGhostRole.SetPauseOnMindRemoved((deviceUid, toggleable), true);
@@ -190,11 +204,6 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             MoveActions(uid, device, device);
         }
 
-        if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable))
-        {
-            _togglableGhostRole.SetPauseOnMindRemoved((device, toggleable), false);
-        }
-
         // this is for if they ghost, hopefully
         if (args.TransferEntity != device)
         {
@@ -204,7 +213,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         QueueDel(uid);
     }
 
-    private void OnHoloformShutdown(EntityUid uid, PAIHoloformComponent comp, ComponentShutdown args)
+    private void OnHoloformShutdownServer(EntityUid uid, PAIHoloformComponent comp, ComponentShutdown args)
     {
         if (comp.Projector is not { } device)
             return;
@@ -218,7 +227,12 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable) &&
             !_mind.TryGetMind(device, out _, out _))
         {
-            _togglableGhostRole.SetPauseOnMindRemoved((device, toggleable), true);
+
+            if (TryComp<MindContainerComponent>(device, out var deviceMindContainer))
+            {
+                _mind.TryGetMind(uid, out var mindId, out var mindComp);
+                RaiseLocalEvent(device, new MindRemovedMessage((mindId, mindComp!), (device, deviceMindContainer), null));
+            }
         }
 
 
@@ -242,19 +256,28 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
             _actions.AddAction(to, action, containerOwner);
         }
     }
-
-
-
-    private void OnEntityTerminingEvent(EntityUid uid, PAIHoloformProjectorComponent comp, ref EntityTerminatingEvent args)
+    private void OnProjectorTerminating(EntityUid uid, PAIHoloformProjectorComponent projector, ref EntityTerminatingEvent args)
     {
-        if (comp.ActiveHoloform is not { } holoform)
+        if (projector.ActiveHoloform is not { } holoform)
             return;
 
-        comp.ActiveHoloform = null;
+        projector.ActiveHoloform = null;
 
         if (_mind.TryGetMind(holoform, out var mindId, out _))
             _mind.TransferTo(mindId, null);
 
         QueueDel(holoform);
+    }
+
+    private void OnHoloformTerminating(EntityUid uid, PAIHoloformComponent holoform, ref EntityTerminatingEvent args)
+    {
+        if (holoform.Projector is not { } device || TerminatingOrDeleted(device))
+            return;
+
+        if (TryComp<PAIHoloformProjectorComponent>(device, out var projector) && projector.ActiveHoloform == uid)
+            projector.ActiveHoloform = null;
+
+        if (_mind.TryGetMind(uid, out var mindId, out _))
+            _mind.TransferTo(mindId, device);
     }
 }

@@ -45,6 +45,7 @@
       speechVerb: Robotic
       speechSounds: Pai
     - type: TextToSpeech
+    - type: LanguageSpeaker
     - type: Item # all holoforms should have inhands
       allowDirectHandPickup: false
       size: Normal
@@ -180,7 +181,7 @@
     - time: 0.0
       value: 0.0
     - time: 0.3
-      value: 0.5
+      value: 0.75
     - time: 1.0
       value: 0.0
   sizeOverLifetime:
@@ -190,9 +191,9 @@
       value: 1.5
     - time: 1.5
       value: 4.0
-  lifetime: 1.5
+  lifetime: 1.6
   lifetimeVariance: 0.2
-  emissionRate: 16
+  emissionRate: 13
   maxCount: 100
   particleSize: 1
   burst: false
@@ -200,8 +201,8 @@
   stretchFactor: 0 # i want this to work but it isn't looking great currently
   inheritVelocity: 0
   gravity: 0
-  drag: 0.1
-  noiseStrength: 0.2
+  drag: 0.05
+  noiseStrength: 0.25
   noiseFrequency: 3.0
   spreadAngle: 5
   emitAngle: 0

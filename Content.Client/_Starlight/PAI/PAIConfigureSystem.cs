@@ -6,11 +6,11 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client._Starlight.PAI;
 
-public sealed class PAIConfigureSystem : SharedPAIConfigureSystem
+public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
 {
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
-    [Dependency] private readonly ItemSystem _item = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedPointLightSystem _pointLight = default!;
+    //[Dependency] private readonly ItemSystem _item = default!;
 
     public override void Initialize()
     {

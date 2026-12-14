@@ -1,4 +1,5 @@
-﻿using Robust.Shared.Audio.Systems;
+﻿using Content.Shared.Mind.Components;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Starlight.PAI;
@@ -9,9 +10,9 @@ using Content.Shared.PAI;
 
 public abstract partial class SharedPAIConfigureSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPointLightSystem _pointLight = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     public override void Initialize()
     {
         base.Initialize();

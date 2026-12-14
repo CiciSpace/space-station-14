@@ -9,7 +9,8 @@ using Content.Shared.Popups;
 using Content.Shared.Instruments;
 using Robust.Shared.Random;
 using System.Text;
-using Content.Shared._Starlight.PAI; // Starlight: PAI holochassis
+using Content.Shared._Starlight.PAI;
+using Robust.Shared.Audio.Systems; // Starlight: PAI holochassis
 
 
 namespace Content.Server.PAI;
@@ -21,6 +22,7 @@ public sealed partial class PAISystem : EntitySystem
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ToggleableGhostRoleSystem _toggleableGhostRole = default!;
+    [Dependency] private SharedAudioSystem _audio = default!; // Starlight: boot-up sound
 
     /// <summary>
     /// Possible symbols that can be part of a scrambled pai's name.
@@ -32,7 +34,10 @@ public sealed partial class PAISystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<PAIComponent, UseInHandEvent>(OnUseInHand);
-        SubscribeLocalEvent<PAIComponent, MindAddedMessage>(OnMindAdded);
+        // Starlight edit: Prevent order issue with the MindAddedMessage of ToggleableGhostRole.
+        SubscribeLocalEvent<PAIComponent, MindAddedMessage>(
+            OnMindAdded,
+            before: new[] { typeof(ToggleableGhostRoleSystem) });
         SubscribeLocalEvent<PAIComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeLocalEvent<PAIComponent, BeingMicrowavedEvent>(OnMicrowaved);
 
@@ -49,6 +54,15 @@ public sealed partial class PAISystem : EntitySystem
 
     private void OnMindAdded(EntityUid uid, PAIComponent component, MindAddedMessage args)
     {
+        // Starlight start: Prevent resetting the pAI if the mind comes from its holochassis.
+        if (TryComp<ToggleableGhostRoleComponent>(uid, out var toggleable) && toggleable.PauseOnMindRemoved)
+        {
+            _toggleableGhostRole.SetPauseOnMindRemoved((uid, toggleable), false);
+            return;
+        }
+        _audio.PlayPvs(component.PAIInstalledSound, uid);
+        // Startlight end
+
         if (component.LastUser == null)
             return;
 
@@ -66,12 +80,10 @@ public sealed partial class PAISystem : EntitySystem
     private void OnMindRemoved(EntityUid uid, PAIComponent component, MindRemovedMessage args)
     {
         // Mind was removed, shutdown the PAI.
+        
         // Starlight:  Prevent PAIs from shutting down if they are projecting a holochassis.
-        if (TryComp<PAIHoloformProjectorComponent>(uid, out var projector) &&
-            projector.ActiveHoloform != null)
-        {
-            return;
-        }
+        if (TryComp<PAIHoloformProjectorComponent>(uid, out var projector) && projector.ActiveHoloform != null) return;
+
         PAITurningOff(uid);
     }
 
