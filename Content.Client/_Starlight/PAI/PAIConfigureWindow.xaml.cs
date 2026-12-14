@@ -92,11 +92,13 @@ public sealed partial class PAIConfigureWindow : FancyWindow
             PAIName.Text = nameIdentifierComponent.FullIdentifier;
 
             RenameLineEdit.Text = _nameModifier.GetBaseName(entity);
+            _lastValidName = _nameModifier.GetBaseName(entity);
         }
         else
         {
             PAIName.Text = _entManager.GetComponent<MetaDataComponent>(_entity).EntityName;
             RenameLineEdit.Text = _entManager.GetComponent<MetaDataComponent>(_entity).EntityName;
+            _lastValidName = _entManager.GetComponent<MetaDataComponent>(_entity).EntityName;
         }
 
         if (_entManager.TryGetComponent<PAIHoloformProjectorComponent>(_entity, out var projectorComponent))

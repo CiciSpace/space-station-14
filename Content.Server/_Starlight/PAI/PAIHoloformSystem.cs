@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Numerics;
 using Content.Server.Actions;
+using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Shared._Starlight.PAI;
@@ -25,6 +26,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedJointSystem _joints = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly ToggleableGhostRoleSystem _togglableGhostRole = default!;
 
     public override void Initialize()
     {
@@ -143,7 +145,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         }
 
         if (TryComp<ToggleableGhostRoleComponent>(deviceUid, out var toggleable))
-            toggleable.PauseOnMindRemoved = true;
+            _togglableGhostRole.SetPauseOnMindRemoved((deviceUid, toggleable), true);
         _mind.TransferTo(mindId, holoform);
 
         _audio.PlayPvs(projector.ProjectHoloformSound, holoform);
@@ -190,7 +192,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
 
         if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable))
         {
-            toggleable.PauseOnMindRemoved = false;
+            _togglableGhostRole.SetPauseOnMindRemoved((device, toggleable), false);
         }
 
         // this is for if they ghost, hopefully
@@ -216,7 +218,7 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         if (TryComp<ToggleableGhostRoleComponent>(device, out var toggleable) &&
             !_mind.TryGetMind(device, out _, out _))
         {
-            toggleable.PauseOnMindRemoved = false;
+            _togglableGhostRole.SetPauseOnMindRemoved((device, toggleable), true);
         }
 
 

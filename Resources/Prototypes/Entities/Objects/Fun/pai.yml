@@ -90,6 +90,7 @@
           Off: { state: pai-off-overlay }
           Searching: { state: pai-searching-overlay }
           On: { state: pai-on-overlay }
+          Paused: { state: pai-projecting-overlay }
   - type: StationMap
   - type: ChangeVoiceInContainer
     whitelist:

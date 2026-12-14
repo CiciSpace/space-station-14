@@ -38,6 +38,15 @@
       ]
     },
     {
+      "name": "pai-projecting-overlay",
+      "delays": [
+        [
+          0.8,
+          0.8
+        ]
+      ]
+    },
+    {
       "name": "syndicate-icon-pai-off"
     },
     {

@@ -7,7 +7,9 @@ using Content.Shared.Clothing;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
+using Content.Shared.Movement.Components;
 using Content.Shared.PAI;
+using Content.Shared.Rotation;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -73,8 +75,11 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         }
     }
 
-    private void OnHoloformAppearanceChange(EntityUid uid, PAIHoloformComponent comp, ref AppearanceChangeEvent args) =>
+    private void OnHoloformAppearanceChange(EntityUid uid, PAIHoloformComponent comp, ref AppearanceChangeEvent args)
+    {
         _paiConfigure.RefreshHoloformColor((uid, comp));
+        RefreshHoloformLayers(uid, comp);
+    }
 
     private void OnHoloformAfterAutoState(EntityUid uid, PAIHoloformComponent comp, ref AfterAutoHandleStateEvent args)
     {
@@ -149,11 +154,13 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;
 
-        if (!_prototype.TryIndex(comp.Holochassis, out var chassis))
+        if (!_prototype.TryIndex(comp.Holochassis, out var holochassis))
             return;
 
+        RefreshHoloformLayers(uid, comp);
+
         // so maybe they all should be in one giant rsi? i dunno, borgs kinda do this
-        var rsiPath = new ResPath("/Textures") / chassis.Sprite;
+        var rsiPath = new ResPath("/Textures") / holochassis.Sprite;
         if (!_resourceCache.TryGetResource<RSIResource>(rsiPath, out var rsiRes))
             return;
 
@@ -162,23 +169,79 @@ public sealed class PAIHoloformSystem : SharedPAIHoloformSystem
         _paiConfigure.RefreshHoloformColor((uid, comp));
     }
 
+    // so this weird thing is to stop the different things setting layers from fighting with eachother....
+    // also, having a walk state and being set to an rsi without one is not good
+    private void RefreshHoloformLayers(EntityUid uid, PAIHoloformComponent comp)
+    {
+        if (!TryComp<SpriteComponent>(uid, out var sprite))
+            return;
+        if (!_prototype.TryIndex(comp.Holochassis, out var holochassis))
+            return;
+        if (!TryComp<SpriteMovementComponent>(uid, out var movement))
+            return;
+
+        // we don't want to walk when resting
+        var isVertical = !_appearance.TryGetData<RotationState>(uid, RotationVisuals.RotationState, out var rotationState)
+            || rotationState == RotationState.Vertical;
+
+        if (holochassis.HasWalk && isVertical)
+        {
+            movement.NoMovementLayers["base"] = new PrototypeLayerData { State = "holochassis" };
+            movement.NoMovementLayers["glow"] = new PrototypeLayerData { State = "holochassis-glow" };
+
+            movement.MovementLayers["base"] = new PrototypeLayerData { State = "holochassis-walk" };
+            movement.MovementLayers["glow"] = new PrototypeLayerData { State = "holochassis-walk-glow" };
+
+            // DO walk if that should be happening
+            if (movement.IsMoving)
+            {
+                if (_sprite.LayerMapTryGet((uid, sprite), "base", out var baseLayer, false))
+                    _sprite.LayerSetRsiState((uid, sprite), baseLayer, "holochassis-walk");
+
+                if (_sprite.LayerMapTryGet((uid, sprite), "glow", out var glowLayer, false))
+                    _sprite.LayerSetRsiState((uid, sprite), glowLayer, "holochassis-walk-glow");
+            }
+        }
+        else
+        {
+            movement.MovementLayers.Clear();
+            movement.NoMovementLayers.Clear();
+
+            if (isVertical)
+            {
+                // forcefully set away from the walking state if the holochassis shouldn't have it
+                if (_sprite.LayerMapTryGet((uid, sprite), "base", out var baseLayer, false) &&
+                    _sprite.LayerGetRsiState((uid, sprite), baseLayer).Name == "holochassis-walk")
+                {
+                    _sprite.LayerSetRsiState((uid, sprite), baseLayer, "holochassis");
+                }
+
+                if (_sprite.LayerMapTryGet((uid, sprite), "glow", out var glowLayer, false) &&
+                    _sprite.LayerGetRsiState((uid, sprite), glowLayer).Name == "holochassis-walk-glow")
+                {
+                    _sprite.LayerSetRsiState((uid, sprite), glowLayer, "holochassis-glow");
+                }
+            }
+        }
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
         foreach (var (holoUid, emitter) in _emitters)
         {
-            if (!TryComp<PAIHoloformComponent>(holoUid, out var holoComp) ||
-                !TryComp<TransformComponent>(holoUid, out var holoXform) ||
-                holoComp.Projector is not { } device ||
+            if (!TryComp<PAIHoloformComponent>(holoUid, out var holoformComp) ||
+                !TryComp<TransformComponent>(holoUid, out var holochassisTransform) ||
+                holoformComp.Projector is not { } device ||
                 !TryComp<PAIHoloformProjectorComponent>(device, out var projector) ||
-                !TryComp<TransformComponent>(device, out var deviceXform))
+                !TryComp<TransformComponent>(device, out var deviceTransform))
             {
                 continue;
             }
 
-            var holoPos = _transform.GetWorldPosition(holoXform);
-            var devicePos = _transform.GetWorldPosition(deviceXform);
+            var holoPos = _transform.GetWorldPosition(holochassisTransform);
+            var devicePos = _transform.GetWorldPosition(deviceTransform);
             var delta = devicePos - holoPos;
             var distance = delta.Length();
             var emitAngle = new Vector2(delta.Y, delta.X).ToAngle() - _eye.CurrentEye.Rotation;

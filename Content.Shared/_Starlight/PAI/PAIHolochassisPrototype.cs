@@ -16,4 +16,8 @@ public sealed partial class PAIHolochassisPrototype : IPrototype
     [DataField(required: true)]
     public ResPath Sprite { get; private set; }
 
+    [DataField(required: false)]
+    public Boolean HasWalk { get; private set; }
+
+
 }

@@ -13,5 +13,6 @@ public enum ToggleableGhostRoleStatus : byte
 {
     Off,
     Searching,
-    On
+    On, // Starlight: (the comma)
+    Paused // Starlight: Additional status to represent a visiting mind.
 }

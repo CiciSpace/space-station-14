@@ -7,8 +7,16 @@
         "y": 32
     },
     "states": [
-        {
+		{
             "name": "holochassis",
+            "directions": 4
+        },
+        {
+            "name": "holochassis-glow",
+            "directions": 4
+        },
+        {
+            "name": "holochassis-walk",
             "directions": 4,
             "delays": [
                 [
@@ -38,7 +46,7 @@
             ]
         },
 		{		
-            "name": "holochassis-glow",
+            "name": "holochassis-walk-glow",
             "directions": 4,
             "delays": [
                 [

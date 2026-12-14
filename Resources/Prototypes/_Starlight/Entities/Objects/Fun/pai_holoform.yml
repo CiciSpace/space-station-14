@@ -98,6 +98,7 @@
         params:
           pitch: 1.25
           volume: -5
+    - type: SpriteMovement
     - type: NoSlip
     - type: Appearance
     - type: GenericVisualizer
