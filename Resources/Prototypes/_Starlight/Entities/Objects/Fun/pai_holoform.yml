@@ -191,9 +191,9 @@
       value: 1.5
     - time: 1.5
       value: 4.0
-  lifetime: 1.6
+  lifetime: 2.0
   lifetimeVariance: 0.2
-  emissionRate: 13
+  emissionRate: 10
   maxCount: 100
   particleSize: 1
   burst: false
@@ -201,9 +201,9 @@
   stretchFactor: 0 # i want this to work but it isn't looking great currently
   inheritVelocity: 0
   gravity: 0
-  drag: 0.05
-  noiseStrength: 0.25
-  noiseFrequency: 3.0
+  drag: 0.1
+  noiseStrength: 0.15
+  noiseFrequency: 1.0
   spreadAngle: 5
   emitAngle: 0
   startRotation: 0
@@ -212,7 +212,7 @@
   constantForce: 0, 0
   shape:
     type: CircleFill
-    radius: 0.5
+    radius: 0.35
 
 - type: particleEffect
   id: PAIHoloformSpawn
@@ -223,9 +223,9 @@
   alphaOverLifetime:
     - time: 0.0
       value: 0.0
-    - time: 0.3
+    - time: 0.5
       value: 0.6
-    - time: 1.0
+    - time: 2.0
       value: 0.0
   sizeOverLifetime:
     - time: 0.0

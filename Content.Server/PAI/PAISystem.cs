@@ -80,7 +80,7 @@ public sealed partial class PAISystem : EntitySystem
     private void OnMindRemoved(EntityUid uid, PAIComponent component, MindRemovedMessage args)
     {
         // Mind was removed, shutdown the PAI.
-        
+
         // Starlight:  Prevent PAIs from shutting down if they are projecting a holochassis.
         if (TryComp<PAIHoloformProjectorComponent>(uid, out var projector) && projector.ActiveHoloform != null) return;
 

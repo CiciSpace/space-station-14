@@ -1,6 +1,4 @@
-﻿using Content.Client.Items.Systems;
-using Content.Shared._Starlight.PAI;
-using Content.Shared.Item;
+﻿using Content.Shared._Starlight.PAI;
 using Content.Shared.PAI;
 using Robust.Client.GameObjects;
 
@@ -10,7 +8,6 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
-    //[Dependency] private readonly ItemSystem _item = default!;
 
     public override void Initialize()
     {

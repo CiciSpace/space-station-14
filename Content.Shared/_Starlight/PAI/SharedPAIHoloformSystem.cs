@@ -1,7 +1,4 @@
-﻿using System.Numerics;
-using Content.Shared.Holopad;
-using Content.Shared.Movement.Systems;
-using Robust.Shared.Network;
+﻿using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics.Joints;
@@ -11,7 +8,6 @@ namespace Content.Shared._Starlight.PAI;
 
 public abstract partial class SharedPAIHoloformSystem : EntitySystem
 {
-    //[Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private INetManager _net = default!;
@@ -26,7 +22,7 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
         base.Update(frameTime);
 
         var query = EntityQueryEnumerator<PAIHoloformComponent, TransformComponent, PhysicsComponent>();
-        while (query.MoveNext(out var holoUid, out var holoComp, out var holoXform, out var holoPhysics))
+        while (query.MoveNext(out var holoUid, out var holoComp, out var holoTransform, out var holoPhysics))
         {
             if (holoComp.Projector is not { } device || !TryComp<PAIHoloformProjectorComponent>(device, out var projector))
             {
@@ -35,14 +31,14 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
 
             if (projector.Anchor is not { } anchor || !Exists(anchor))
                 continue;
-            var deviceXform = Transform(device);
+            var deviceTransform = Transform(device);
 
             // not so sure about doing it like this. manual parenting
-            var deviceCoords = _transform.GetMapCoordinates(deviceXform);
+            var deviceCoords = _transform.GetMapCoordinates(deviceTransform);
             _transform.SetMapCoordinates(anchor, deviceCoords);
 
 
-            var distance = (_transform.GetWorldPosition(deviceXform) - _transform.GetWorldPosition(holoXform)).Length();
+            var distance = (_transform.GetWorldPosition(deviceTransform) - _transform.GetWorldPosition(holoTransform)).Length();
 
             if (distance > projector.TetherRangeRetract)
             {

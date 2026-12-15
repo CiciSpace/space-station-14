@@ -1,10 +1,6 @@
-﻿using Content.Shared.Mind.Components;
-using Robust.Shared.Audio.Systems;
+﻿using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
-
 namespace Content.Shared._Starlight.PAI;
-using Content.Shared.Toggleable;
-using Content.Shared.Light;
 using Content.Shared.PAI;
 
 

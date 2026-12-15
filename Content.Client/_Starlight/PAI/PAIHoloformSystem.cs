@@ -4,8 +4,6 @@ using Content.Client.Hands.Systems;
 using Content.Shared._Starfall.Particles;
 using Content.Shared._Starlight.PAI;
 using Content.Shared.Clothing;
-using Content.Shared.Clothing.Components;
-using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Movement.Components;
@@ -31,9 +29,8 @@ public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private SharedItemSystem _item = default!;
-    //[Dependency] private ClothingSystem _clothing = default!;
     [Dependency] private InventorySystem _inventory = default!;
-    //[Dependency] private readonly HandsSystem _hands = default!;
+
 
     private readonly Dictionary<EntityUid, ActiveEmitter> _emitters = new();
 
@@ -234,7 +231,11 @@ public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateTetherParticles();
+    }
 
+    private void UpdateTetherParticles()
+    {
         foreach (var (holoUid, emitter) in _emitters)
         {
             if (!TryComp<PAIHoloformComponent>(holoUid, out var holoformComp) ||
@@ -268,7 +269,7 @@ public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
             var travelLifetime = Math.Clamp(distance / travelSpeed, 0.15f, 16f);
             var startColor = color.WithAlpha(MathHelper.Lerp(0.15f, 0.75f, tension));
             var endColor = color.WithAlpha(0f);
-            var emissionRate = MathHelper.Lerp(1f, 3f, tension);
+            var emissionRate = MathHelper.Lerp(1f, 2f, tension);
             var lifetime = TimeSpan.FromSeconds(travelLifetime);
 
             emitter.Overrides = new ParticleRuntimeOverrides
