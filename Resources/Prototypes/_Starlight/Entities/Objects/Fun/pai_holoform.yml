@@ -52,16 +52,10 @@
       inhandVisuals:
         left:
           - state: inhand-left
-            mapKeys: [ "inhand-base" ]
-          - state: inhand-left-glow
-            shader: unshaded
-            mapKeys: [ "inhand-glow" ]
+            mapKeys: [ "base" ]
         right:
           - state: inhand-right
-            mapKeys: [ "inhand-base" ]
-          - state: inhand-right-glow
-            shader: unshaded
-            mapKeys: [ "inhand-glow" ]
+            mapKeys: [ "base" ]
     - type: RestrictNestingItem
       doAfter: 1.0
     - type: DoAfter
@@ -72,10 +66,7 @@
       clothingVisuals:
         head:
           - state: equipped-HELMET
-            mapKeys: [ "worn-base" ]
-          - state: equipped-HELMET-glow
-            shader: unshaded
-            mapKeys: [ "worn-glow" ]
+            mapKeys: [ "base" ]
     - type: Examiner
     - type: Emoting
     - type: InteractionPopup
@@ -102,6 +93,19 @@
     - type: SpriteMovement
     - type: NoSlip
     - type: Appearance
+    - type: ToggleableVisuals # no, it isn't toggleable. it just is way nicer than handling this stuff manually
+      spriteLayer: glow
+      inhandVisuals:
+        left:
+          - state: inhand-left-glow
+            shader: unshaded
+        right:
+          - state: inhand-right-glow
+            shader: unshaded
+      clothingVisuals:
+        head:
+          - state: equipped-HELMET-glow
+            shader: unshaded
     - type: GenericVisualizer
       visuals:
         enum.RotationVisuals.RotationState:

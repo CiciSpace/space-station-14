@@ -1,5 +1,6 @@
 ﻿using Content.Shared._Starlight.PAI;
 using Content.Shared.PAI;
+using Content.Shared.Toggleable;
 using Robust.Client.GameObjects;
 
 namespace Content.Client._Starlight.PAI;
@@ -8,6 +9,7 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {
@@ -56,23 +58,11 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
         if (ent.Comp.Projector is { } device && TryComp<PAIComponent>(device, out var paiComp))
             color = paiComp.PAIColor;
 
-        if (TryComp<SpriteComponent>(ent, out var sprite))
+        // so. maybe instead of manually remaking a visualizer for no reason, instead just...
+        if (TryComp<AppearanceComponent>(ent, out var appearance))
         {
-            if (_sprite.LayerMapTryGet((ent, sprite), "glow", out var layerGlow, false))
-                _sprite.LayerSetColor((ent, sprite), layerGlow, color);
-        }
-
-        var parent = Transform(ent).ParentUid;
-        if (parent.IsValid() && TryComp<SpriteComponent>(parent, out var parentSprite))
-        {
-            if (_sprite.LayerMapTryGet((parent, parentSprite), "inhand-left-1", out var leftGlowLayer, false))
-                _sprite.LayerSetColor((parent, parentSprite), leftGlowLayer, color);
-
-            if (_sprite.LayerMapTryGet((parent, parentSprite), "inhand-right-1", out var rightGlowLayer, false))
-                _sprite.LayerSetColor((parent, parentSprite), rightGlowLayer, color);
-
-            if (_sprite.LayerMapTryGet((parent, parentSprite), "head-1", out var headGlowLayer, false))
-                _sprite.LayerSetColor((parent, parentSprite), headGlowLayer, color);
+            //_appearance.SetData(ent, ToggleableVisuals.Enabled, true, appearance);
+            _appearance.SetData(ent, ToggleableVisuals.Color, color, appearance);
         }
 
         if (TryComp<PointLightComponent>(ent, out var light))
