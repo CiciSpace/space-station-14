@@ -61,7 +61,7 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
         // so. maybe instead of manually remaking a visualizer for no reason, instead just...
         if (TryComp<AppearanceComponent>(ent, out var appearance))
         {
-            //_appearance.SetData(ent, ToggleableVisuals.Enabled, true, appearance);
+            _appearance.SetData(ent, ToggleableVisuals.Enabled, true, appearance);
             _appearance.SetData(ent, ToggleableVisuals.Color, color, appearance);
         }
 

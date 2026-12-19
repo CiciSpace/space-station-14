@@ -8,7 +8,7 @@
     xmlns:windows="clr-namespace:Content.Client._Starlight.PAI"
     Title="{Loc 'pai-configure-title'}"
     MinWidth="350"
-    MinHeight="550">
+    MinHeight="560">
 <TabContainer Name="PAIConfigureTabs" Access="Public" VerticalExpand="True">
     <BoxContainer Orientation="Vertical" Margin="15 15 15 10">
 
@@ -22,14 +22,16 @@
                               SeparationOverride="4"
                               Margin="0 0 0 0"
                               MinWidth="130">
-                    <RichTextLabel Name="PAIName"
-                                   Access="Public"
-                                   HorizontalAlignment="Center"
-                                   Text="pAI Name"/>
-                    <RichTextLabel Name="OwnerName"
-                                   Access="Public"
-                                   HorizontalAlignment="Center"
-                                   Text="Owner Name"/>
+                    <Label Name="PAIName"
+                           Access="Public"
+                           HorizontalAlignment="Center"
+                           StyleClasses="LabelHeading"
+                           Text="pAI Name"/>
+                    <Label Name="OwnerName"
+                           Access="Public"
+                           StyleClasses="LabelWeak"
+                           HorizontalAlignment="Center"
+                           Text="Owner Name"/>
                     <PanelContainer StyleClasses="LowDivider"/>
                     <BoxContainer Orientation="Horizontal">
                         <SpriteView Name="DeviceSprite"
@@ -49,7 +51,7 @@
                     <Control Margin="5"/>
                     <BoxContainer> <!-- rename -->
                         <LineEdit Name="RenameLineEdit" HorizontalExpand="True"></LineEdit>
-                        <Button Name="RenameButton" Text="{Loc 'pai-configure-rename'}" MinWidth="100"></Button>
+                        <Button Name="RenameButton" Text="{Loc 'pai-configure-rename'}" MinWidth="100" Margin="5 0 0 0"></Button>
                     </BoxContainer>
                     <BoxContainer> <!-- holochassis selector -->
                         <RichTextLabel Name="HolochassisPrototypeLabel" HorizontalExpand="True" Text="HolochassisPrototype"></RichTextLabel>
@@ -68,36 +70,11 @@
 
         </BoxContainer>
 
-        <!-- -->
-        <cc:Placeholder Name="RolePlaceholder"
-                        Access="Public"
-                        Visible="False"/>
-
     </BoxContainer>
     <BoxContainer Orientation="Horizontal" SeparationOverride="12" Margin="15 15 15 10" VerticalExpand="True">
-        <PanelContainer StyleClasses="PanelDark" HorizontalExpand="True" SizeFlagsStretchRatio="1" VerticalExpand="True">
-            <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
-                <sl:CharacterICInfoControl Name="InfoIC" Access="Public" Margin="10"/>
-            </ScrollContainer>
-        </PanelContainer>
-        <PanelContainer StyleClasses="PanelDark" HorizontalExpand="True" SizeFlagsStretchRatio="1" VerticalExpand="True">
-            <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
-                <sl:CharacterOOCInfoControl Name="InfoOOC" Access="Public" Margin="10"/>
-            </ScrollContainer>
-        </PanelContainer>
     </BoxContainer>
     <BoxContainer>
-        <PanelContainer StyleClasses="LowDivider" Margin="20"/>
         <!-- directives (soon) -->
-        <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-            <RichTextLabel Text="{Loc 'pai-configure-directives'}"/>
-            <PanelContainer StyleClasses="PanelDark"
-                            Margin="0 0 10 0"
-                            MinWidth="220"
-                            HorizontalExpand="True"
-                            VerticalExpand="True">
-            </PanelContainer>
-        </BoxContainer>
     </BoxContainer>
 </TabContainer>
 </windows:PAIConfigureWindow>
