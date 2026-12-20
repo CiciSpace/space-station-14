@@ -5,8 +5,7 @@ using Content.Shared.UserInterface;
 using Robust.Server.Containers;
 using Robust.Shared.Player;
 
-// ReSharper disable once CheckNamespace
-namespace Content.Server.PAI;
+namespace Content.Server._Starlight.PAI;
 
 public sealed partial class PAISystem
 {

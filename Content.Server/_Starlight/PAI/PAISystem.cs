@@ -13,7 +13,7 @@ using Content.Shared._Starlight.PAI;
 using Robust.Shared.Audio.Systems; // Starlight: PAI holochassis
 
 
-namespace Content.Server.PAI;
+namespace Content.Server._Starlight.PAI;
 
 public sealed partial class PAISystem : EntitySystem
 {

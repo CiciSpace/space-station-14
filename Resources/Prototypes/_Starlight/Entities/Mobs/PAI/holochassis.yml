@@ -1,10 +1,164 @@
-- type: paiHolochassis
-  id: PAIHolochassisCat
-  name: pai-holochassis-cat
-  sprite: _Starlight/Mobs/Silicon/PAI/cat.rsi
+﻿- type: entity
+  id: MobPAIHoloform
+  parent: BaseMob
+  name: pAI holochassis
+  description: pai-holochassis-description
+  save: false
+  components:
+    - type: PAIHoloform
+    - type: Sprite
+      drawdepth: Mobs
+      noRot: true
+      autoAnimated: true
+      sprite: _Starlight/Mobs/Silicon/PAI/cat.rsi
+      layers:
+        - state: holochassis
+          map: ["base"]
+          shader: shaded
+        - state: holochassis-glow
+          map: ["glow"]
+          shader: unshaded
+    - type: MobMover
+      stepSoundMoveDistanceRunning: 1.6
+      stepSoundMoveDistanceWalking: 1.2
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 5
+    - type: Physics
+      bodyType: KinematicController
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape:
+            !type:PhysShapeCircle
+            radius: 0.3
+          density: 20
+          mask:
+            - MobMask
+          layer:
+            - Opaque
+    - type: Vocal
+      sounds:
+        Unsexed: UnisexSilicon
+    - type: TypingIndicator
+      proto: robot
+    - type: Speech
+      speechVerb: Robotic
+      speechSounds: Pai
+    - type: TextToSpeech
+    - type: LanguageSpeaker
+    - type: Item # all holoforms should have inhands
+      allowDirectHandPickup: false
+      size: Normal
+      inhandVisuals:
+        left:
+          - state: inhand-left
+            map: [ "base" ]
+        right:
+          - state: inhand-right
+            map: [ "base" ]
+    - type: RestrictNestingItem
+      doAfter: 1.0
+    - type: DoAfter
+    - type: Climbing
+    - type: Clothing # all holoforms should helmet visuals
+      slots:
+        - head
+      clothingVisuals:
+        head:
+          - state: equipped-HELMET
+            map: [ "base" ]
+    - type: Examiner
+    - type: Emoting
+    - type: InteractionPopup
+      successChance: 1
+      interactSuccessString: pai-holochassis-pet-success
+      interactSuccessSound:
+        path: /Audio/Voice/Xenoborg/xenoborg_buzz-sigh.ogg
+        params:
+          pitch: 1.2
+          volume: -10
+      messagePerceivedByOthers: pai-holochassis-pet-success-others
+    - type: CombatMode # yes this is just to be able to look and move in different directions
+    - type: Crawler
+      defaultKnockedDuration: 0.0001
+      standTime: 0.0001
+      frictionModifier: 1
+      speedModifier: 0.0001 # and also this isn't zero so movement keys affect direction
+    - type: StandingState
+      downSound:
+        collection: BodyFall
+        params:
+          pitch: 1.25
+          volume: -5
+    - type: SpriteMovement
+    - type: NoSlip
+    - type: Appearance
+    - type: ToggleableVisuals # no, it isn't toggleable. it just is way nicer than handling this stuff manually
+      spriteLayer: glow
+      inhandVisuals:
+        left:
+          - state: inhand-left-glow
+            shader: unshaded
+        right:
+          - state: inhand-right-glow
+            shader: unshaded
+      clothingVisuals:
+        head:
+          - state: equipped-HELMET-glow
+            shader: unshaded
+    - type: GenericVisualizer
+      visuals:
+        enum.RotationVisuals.RotationState:
+          base:
+            Horizontal: { state: holochassis-rest }
+            Vertical: { state: holochassis }
+          glow:
+            Horizontal: { state: holochassis-rest-glow }
+            Vertical: { state: holochassis-glow }
+    - type: MobState
+      allowedStates:
+        - Alive
+    - type: Blindable
+    - type: Pullable
+    - type: ParentCanBlockVision
+    - type: ContentEye
+    - type: BodyEmotes
+      soundsId: GeneralBodyEmotes
+    - type: AntagImmune
+    - type: GravityAffected
+    - type: FloatingVisuals
+    - type: Tag
+      tags:
+        - SiliconEmotes # so why is the chime exclusive to this. and why does this CLEAR all other emotes
+        - SiliconEmotesFH
+        - FootstepSound
+    - type: Actions
+    - type: PointLight
+      radius: 2
+      energy: 3
+      falloff: 16
+      color: "#14FC20FF"
+    - type: Joint
+    - type: Puller # just for testing, this should Not be kept
+      needsHands: false
 
-- type: paiHolochassis
-  id: PAIHolochassisCrow
-  name: pai-holochassis-crow
-  sprite: _Starlight/Mobs/Silicon/PAI/crow.rsi
-  hasWalk: true
+
+- type: entity
+  id: PAIHoloformAnchor
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+    - type: Physics
+      bodyType: Static
+      canCollide: false
+      fixedRotation: true
+    - type: Fixtures
+      fixtures:
+        anchor:
+          shape:
+            !type:PhysShapeCircle
+            radius: 0.05
+          hard: false
+          mask: []
+          layer: []

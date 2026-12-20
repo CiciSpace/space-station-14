@@ -1,0 +1,82 @@
+﻿# i should seperate these at this point maybe. cleanup task though
+- type: particleEffect
+  id: PAIHoloformTether
+  sprite:
+    sprite: _Starfall/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  alphaOverLifetime:
+    - time: 0.0
+      value: 0.0
+    - time: 0.3
+      value: 0.75
+    - time: 1.0
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1
+    - time: 0.3
+      value: 1.5
+    - time: 1.5
+      value: 4.0
+  lifetime: 2.0
+  lifetimeVariance: 0.2
+  emissionRate: 10
+  maxCount: 100
+  particleSize: 1
+  burst: false
+  duration: 0
+  stretchFactor: 0 # i want this to work but it isn't looking great currently
+  inheritVelocity: 0
+  gravity: 0
+  drag: 0.1
+  noiseStrength: 0.15
+  noiseFrequency: 1.0
+  spreadAngle: 5
+  emitAngle: 0
+  startRotation: 0
+  startRotationVariance: 0
+  worldSpace: true
+  constantForce: 0, 0
+  shape:
+    type: CircleFill
+    radius: 0.35
+
+- type: particleEffect
+  id: PAIHoloformSpawn
+  sprite:
+    sprite: _Starfall/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  alphaOverLifetime:
+    - time: 0.0
+      value: 0.0
+    - time: 0.5
+      value: 0.6
+    - time: 2.0
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1
+    - time: 0.2
+      value: 1.0
+  lifetime: 0.35
+  lifetimeVariance: 0.1
+  speed: 3.5
+  speedVariance: 0.25
+  particleSize: 1.5
+  sizeVariance: 0.25
+  stretchFactor: 0
+  alignToVelocity: false
+  noiseStrength: 1.5
+  noiseFrequency: 2.0
+  drag: 2.0
+  emissionRate: 350
+  maxCount: 64
+  duration: .03
+  burst: false
+  gravity: -0.5
+  spreadAngle: 360
+  startRotation: 0
+  startRotationVariance: 0
+  emitAngle: 0
