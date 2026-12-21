@@ -1,8 +1,11 @@
-﻿using Robust.Shared.Network;
+﻿using Content.Shared.Examine;
+using Content.Shared.PAI;
+using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics.Joints;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Starlight.PAI;
 
@@ -11,9 +14,11 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<PAIHoloformComponent, ExaminedEvent>(OnExamined);
         base.Initialize();
     }
 
@@ -91,6 +96,18 @@ public abstract partial class SharedPAIHoloformSystem : EntitySystem
                 Dirty(holoUid, jointComp);
             }
         }
+    }
+
+    private void OnExamined(EntityUid uid, PAIHoloformComponent comp, ExaminedEvent args)
+    {
+        if (_prototype.TryIndex(comp.Holochassis, out var holochassis))
+            args.PushMarkup(Loc.GetString("pai-holochassis-chassis-description", ("holochassis", Loc.GetString(holochassis.Name).ToLowerInvariant())));
+
+        if (!args.IsInDetailsRange)
+            return;
+
+        if (TryComp<PAIComponent>(uid, out var pai) && pai.LastUser is { } owner)
+            args.PushMarkup(Loc.GetString("pai-holochassis-inspect", ("owner", Name(owner))));
     }
 
     protected virtual void RecallHoloform(EntityUid deviceUid, PAIHoloformProjectorComponent? projector = null)

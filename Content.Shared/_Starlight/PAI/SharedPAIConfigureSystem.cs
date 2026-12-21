@@ -7,7 +7,7 @@ using Content.Shared.PAI;
 public abstract partial class SharedPAIConfigureSystem : EntitySystem
 {
     [Dependency] private SharedPointLightSystem _pointLight = default!;
-    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     public override void Initialize()
     {
@@ -65,7 +65,7 @@ public abstract partial class SharedPAIConfigureSystem : EntitySystem
         if (!TryComp<PAIHoloformProjectorComponent>(ent, out var projector))
             return;
 
-        _protoManager.TryIndex(args.HolochassisId, out PAIHolochassisPrototype? holochassisPrototype);
+        _prototype.TryIndex(args.HolochassisId, out PAIHolochassisPrototype? holochassisPrototype);
         if (holochassisPrototype is not null)
         {
 

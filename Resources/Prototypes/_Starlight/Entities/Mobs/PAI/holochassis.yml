@@ -2,7 +2,7 @@
   id: MobPAIHoloform
   parent: BaseMob
   name: pAI holochassis
-  description: pai-holochassis-description
+  description: A hard-light holographic avatar representing a pAI.
   save: false
   components:
     - type: PAIHoloform
@@ -91,8 +91,8 @@
         params:
           pitch: 1.25
           volume: -5
-    - type: SpriteMovement
     - type: NoSlip
+    - type: SpriteMovement
     - type: Appearance
     - type: ToggleableVisuals # no, it isn't toggleable. it just is way nicer than handling this stuff manually
       spriteLayer: glow
