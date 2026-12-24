@@ -1,5 +1,5 @@
 using Content.Shared._Starlight.Computers.RemoteControl;
-using Content.Shared.PAI;
+using Content.Shared._Starlight.PAI;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Shared.Interaction;

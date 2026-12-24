@@ -1,5 +1,4 @@
 ﻿using Content.Shared.Examine;
-using Content.Shared.PAI;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;

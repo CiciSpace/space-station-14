@@ -4,7 +4,6 @@ using Content.Shared._Starlight.PAI;
 using Content.Shared._Starlight.TextToSpeech;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
-using Content.Shared.PAI;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 

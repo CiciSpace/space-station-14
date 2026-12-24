@@ -17,7 +17,7 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components; // Starlight-edit
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.PAI;
+using Content.Shared._Starlight.PAI; // Starlight: pAI to SL namespace
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;

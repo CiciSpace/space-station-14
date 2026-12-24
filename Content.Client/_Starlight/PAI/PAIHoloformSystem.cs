@@ -7,7 +7,6 @@ using Content.Shared.Clothing;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Movement.Components;
-using Content.Shared.PAI;
 using Content.Shared.Rotation;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;

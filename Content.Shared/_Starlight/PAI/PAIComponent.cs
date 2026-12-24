@@ -1,9 +1,11 @@
+using Robust.Shared.GameStates;
 using Content.Shared.Actions;
 using Robust.Shared.Audio;
 
-// ReSharper disable once CheckNamespace
-namespace Content.Shared.PAI;
+namespace Content.Shared._Starlight.PAI;
 
+[RegisterComponent, NetworkedComponent]
+[AutoGenerateComponentState(true)]
 public sealed partial class PAIComponent : Component
 {
     [DataField("PAIColor")]
@@ -12,6 +14,31 @@ public sealed partial class PAIComponent : Component
 
     [DataField("PAIInstalledSound")]
     public SoundSpecifier PAIInstalledSound =  new SoundPathSpecifier("/Audio/_Starlight/Effects/PAI/pai_boot.ogg");
+
+    /// <summary>
+    /// The last person who activated this PAI.
+    /// Used for assigning the name.
+    /// </summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public EntityUid? LastUser;
+
+    /// <summary>
+    /// When microwaved there is this chance to brick the pai, kicking out its player and preventing it from being used again.
+    /// </summary>
+    [DataField]
+    public float BrickChance = 0.5f;
+
+    /// <summary>
+    /// Locale id for the popup shown when the pai gets bricked.
+    /// </summary>
+    [DataField]
+    public string BrickPopup = "pai-system-brick-popup";
+
+    /// <summary>
+    /// Locale id for the popup shown when the pai is microwaved but does not get bricked.
+    /// </summary>
+    [DataField]
+    public string ScramblePopup = "pai-system-scramble-popup";
 }
 
 [ByRefEvent]

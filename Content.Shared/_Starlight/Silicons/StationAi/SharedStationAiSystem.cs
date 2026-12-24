@@ -1,7 +1,7 @@
 using System.Linq;
 using Content.Shared.Intellicard;
 using Content.Shared.Mind;
-using Content.Shared.PAI;
+using Content.Shared._Starlight.PAI;
 using Content.Shared.Popups;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;

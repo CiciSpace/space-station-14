@@ -1,7 +1,6 @@
 ﻿using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 namespace Content.Shared._Starlight.PAI;
-using Content.Shared.PAI;
 
 
 public abstract partial class SharedPAIConfigureSystem : EntitySystem
