@@ -30,11 +30,22 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
             subs.Event<PAISelectVoiceBuiMessage>(OnSetVoiceBuiMessage);
         });
 
+        /*
+        Subs.BuiEvents<PAIComponent>(PAIDeviceUiKey.Key, subs =>
+        {
+            subs.Event<BoundUIOpenedEvent>(OnDeviceUIOpened);
+        });
+        */
+
         Subs.CVar(_cfgManager, CCVars.MaxNameLength, value => _maxNameLength = value, true);
 
     }
 
     private void OnConfigureUIOpened(EntityUid uid, PAIComponent component, BoundUIOpenedEvent args)
+    {
+    }
+
+    private void OnDeviceUIOpened(EntityUid uid, PAIComponent component, BoundUIOpenedEvent args)
     {
     }
 

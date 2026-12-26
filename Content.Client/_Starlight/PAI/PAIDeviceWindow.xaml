@@ -1,0 +1,10 @@
+﻿<windows:PAIDeviceWindow
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:windows="clr-namespace:Content.Client._Starlight.PAI"
+    Title="{Loc 'pai-device-title'}"
+    MinWidth="350"
+    MinHeight="560">
+<BoxContainer Orientation="Vertical" Margin="15 15 15 10">
+</BoxContainer>
+</windows:PAIDeviceWindow>

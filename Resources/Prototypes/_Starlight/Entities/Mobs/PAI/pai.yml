@@ -15,6 +15,9 @@
     - type: PAIHoloformProjector
     - type: UserInterface
       interfaces:
+        enum.PAIDeviceUiKey.Key:
+          type: PAIDeviceBoundUserInterface
+          requireInputValidation: false
         enum.PAIConfigureUiKey.Key:
           type: PAIConfigureBoundUserInterface
           requireInputValidation: false
@@ -33,6 +36,10 @@
         enum.StationMapUiKey.Key:
           type: StationMapBoundUserInterface
           requireInputValidation: false
+    - type: ActivatableUI
+      inHandsOnly: false
+      singleUser: false
+      key: enum.PAIDeviceUiKey.Key
     - type: Input
       context: "human"
     - type: BlockMovement

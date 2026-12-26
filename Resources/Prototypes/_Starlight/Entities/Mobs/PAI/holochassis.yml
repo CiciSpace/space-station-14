@@ -139,7 +139,6 @@
       energy: 3
       falloff: 16
       color: "#14FC20FF"
-    - type: Joint
     - type: Puller # just for testing, this should Not be kept
       needsHands: false
 

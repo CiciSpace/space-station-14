@@ -1,5 +1,4 @@
 ﻿using System.Linq;
-using System.Numerics;
 using Content.Server.Actions;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
@@ -82,7 +81,7 @@ public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
             return;
 
         var coords = _transform.GetMoverCoordinates(deviceUid);
-        var holoform = Spawn(projector.HoloformPrototype, coords);
+        var holoform = SpawnAtPosition(projector.HoloformPrototype, coords);
 
         var holoComp = EnsureComp<PAIHoloformComponent>(holoform);
         holoComp.Projector = deviceUid;
@@ -118,21 +117,22 @@ public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
         // we use crawler/standingstate for the standing/rest visuals but don't want to actually rotate
         RemComp<RotationVisualsComponent>(holoform);
 
-        if (TryComp<JointComponent>(holoform, out var jointComp))
-        {
-            var anchor = Spawn("PAIHoloformAnchor", Transform(deviceUid).Coordinates);
-            //_transform.SetParent(anchor, deviceUid); // done manually now...
-            projector.Anchor = anchor;
+        var anchor = SpawnAtPosition("PAIHoloformAnchor", Transform(deviceUid).Coordinates);
+        //_transform.SetParent(anchor, deviceUid); // done manually now... // uh this will probably change too
+        projector.Anchor = anchor;
 
-            var joint = _joints.CreateDistanceJoint(holoform, anchor, id: "pai-holoform-tether");
-            joint.Damping = 0f;
-            joint.Length = 5.0f;
-            joint.MaxLength = 5.0f;
-            joint.MinLength = 0.0f;
-            joint.Stiffness = 0.0f; // these almost all get overriden anyway. cleanup later // or rework to be honest
-            joint.CollideConnected = false;
-            Dirty(holoform, jointComp);
-        }
+        var joint = _joints.CreateDistanceJoint(holoform, anchor, id: "pai-holoform-tether");
+        joint.Damping = 0f;
+        joint.Length = 5.0f;
+        joint.MaxLength = 5.0f;
+        joint.MinLength = 0.0f;
+        joint.Stiffness = 0.0f; // these almost all get overriden anyway. cleanup later // or rework to be honest
+        joint.CollideConnected = false;
+
+        if (TryComp<JointComponent>(holoform, out var holochassisJointComp))
+            Dirty(holoform, holochassisJointComp);
+        if (TryComp<JointComponent>(anchor, out var anchorJointComp))
+            Dirty(anchor, anchorJointComp);
 
         if (TryComp<PhysicsComponent>(holoform, out var physicsComp))
         {
@@ -241,7 +241,10 @@ public sealed partial class PAIHoloformSystem : SharedPAIHoloformSystem
         if (TryComp<ActionsComponent>(device, out var deviceActions))
         {
             foreach (var action in deviceActions.Actions)
-                _actions.RemoveAction(uid, action);
+            {
+                if (TryComp<ActionComponent>(action, out var actionComp) && actionComp.AttachedEntity == uid)
+                    _actions.RemoveAction(uid, action);
+            }
         }
     }
 

@@ -28,6 +28,8 @@ pai-system-brick-popup = The pAI's circuits loudly pop and fizzle out!
 pai-system-scramble-popup = The pAI's circuits are overloaded with electricity!
 pai-shuttle-rammed = The pAI is knocked loose from the console!
 
+pai-device-title = Personal AI
+
 pai-configure-title = Configure
 pai-configure-customize = Customize
 pai-configure-memory = Memory
