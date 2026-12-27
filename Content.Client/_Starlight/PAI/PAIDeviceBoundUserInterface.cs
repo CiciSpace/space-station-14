@@ -19,7 +19,22 @@ public sealed class PAIDeviceBoundUserInterface : BoundUserInterface
         _window = this.CreateWindow<PAIDeviceWindow>();
         _window.Open();
 
-        //_window.SetEntity(Owner);
+        _window.SetEntity(Owner);
+
+        _window.BindButtonPressed += () =>
+        {
+            SendMessage(new PAIBindOwnerBuiMessage());
+        };
+    }
+
+    public void OnPAINameUpdated(string name)
+    {
+        _window?.OnPAINameUpdated(name);
+    }
+
+    public void OnBoundOwnerUpdated(EntityUid owner)
+    {
+        _window?.OnBoundOwnerUpdated(owner);
     }
 
     protected override void Dispose(bool disposing)

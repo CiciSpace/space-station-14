@@ -6,7 +6,7 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Starlight.PAI;
 
-public sealed partial class PAISystem
+public sealed partial class PAIDeviceSystem
 {
     [Dependency] private ContainerSystem _containerSystem = default!;
     [Dependency] private SharedUserInterfaceSystem _userInterface = default!;

@@ -29,6 +29,9 @@ pai-system-scramble-popup = The pAI's circuits are overloaded with electricity!
 pai-shuttle-rammed = The pAI is knocked loose from the console!
 
 pai-device-title = Personal AI
+pai-device-bind = Bind Owner
+pai-device-unbound = No owner bound.
+pai-device-bound-popup = You are now bound to {$name}!
 
 pai-configure-title = Configure
 pai-configure-customize = Customize
@@ -47,6 +50,5 @@ pai-holochassis-crow = Crow
 pai-holochassis-chassis-description = This one appears in the form of a {$holochassis}.
 pai-holochassis-inspect = A small shimmering tag displays its owner as {$owner}.
 
-pai-holochassis-pet-success = You gently pat {THE($target)} on the head, eliciting an off-putting buzzing from its holographic field.
-pai-holochassis-pet-success-other = { CAPITALIZE(THE($user)) } gently pats {THE($target)} on the head, eliciting an off-putting buzzing from its holographic field.
-pai-holochassis-pet-success-target = { CAPITALIZE(THE($user)) } gently pats you on the head, eliciting an off-putting buzzing from your holographic field.
+pai-holochassis-pet-success = You gently pat {$target)} on the head, eliciting an off-putting buzzing from its holographic field.
+pai-holochassis-pet-success-others = { CAPITALIZE(THE($user)) } gently pats {$target} on the head, eliciting an off-putting buzzing from its holographic field.

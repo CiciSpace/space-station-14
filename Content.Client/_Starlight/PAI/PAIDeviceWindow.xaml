@@ -6,5 +6,36 @@
     MinWidth="350"
     MinHeight="560">
 <BoxContainer Orientation="Vertical" Margin="15 15 15 10">
+    <BoxContainer Orientation="Horizontal" VerticalExpand="True" >
+        <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
+            <BoxContainer Orientation="Vertical"
+                          VerticalAlignment="Center"
+                          VerticalExpand="True"
+                          SeparationOverride="4"
+                          Margin="0 0 0 0"
+                          MinWidth="130">
+                <Label Name="PAIName"
+                       Access="Public"
+                       HorizontalAlignment="Center"
+                       StyleClasses="LabelHeading"
+                       Text="pAI Name"/>
+                <PanelContainer StyleClasses="LowDivider"/>
+                <BoxContainer Orientation="Horizontal">
+                    <SpriteView Name="DeviceSprite"
+                                Access="Public"
+                                OverrideDirection="South"
+                                Scale="4 4"
+                                HorizontalAlignment="Center"
+                                HorizontalExpand="True"/>
+                </BoxContainer>
+                <PanelContainer StyleClasses="LowDivider"/>
+                <Control Margin="5"/>
+                <BoxContainer Orientation="Vertical"> <!-- bound owner -->
+                    <LineEdit Name="BoundOwnerLineEdit" HorizontalExpand="True" Editable="False" CanKeyboardFocus="False" Text="{Loc 'pai-device-unbound'}"></LineEdit>
+                    <Button Name="BoundOwnerBindButton" Text="{Loc 'pai-device-bind'}" MinWidth="100" MinHeight="40" Margin="0 0 0 0"></Button>
+                </BoxContainer>
+            </BoxContainer>
+        </ScrollContainer>
+    </BoxContainer>
 </BoxContainer>
 </windows:PAIDeviceWindow>

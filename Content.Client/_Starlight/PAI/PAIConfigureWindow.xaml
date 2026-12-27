@@ -7,9 +7,7 @@
     MinHeight="560">
 <TabContainer Name="PAIConfigureTabs" Access="Public" VerticalExpand="True">
     <BoxContainer Orientation="Vertical" Margin="15 15 15 10">
-
         <BoxContainer Orientation="Horizontal" VerticalExpand="True" >
-
             <!-- the general overview and customization buttons -->
             <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                 <BoxContainer Orientation="Vertical"
@@ -60,10 +58,8 @@
                     <BoxContainer> <!-- recoloring (maybe to a popout or button? its kinda nice though) -->
                         <ColorSelectorSliders Name="ColorSelector" HorizontalExpand="True"></ColorSelectorSliders>
                     </BoxContainer>
-
                 </BoxContainer>
             </ScrollContainer>
-
         </BoxContainer>
 
     </BoxContainer>

@@ -5,6 +5,7 @@ using Content.Shared._Starlight.TextToSpeech;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Robust.Shared.Configuration;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Starlight.PAI;
@@ -70,6 +71,8 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
         {
             _metaData.SetEntityName(holoform, name, raiseEvents: true);
         }
+
+        RaiseNetworkEvent(new SharedPAIDeviceSystem.PAINameUpdatedEvent(GetNetEntity(ent), name), Filter.Pvs(ent));
 
     }
     private void OnSetVoiceBuiMessage(Entity<PAIComponent> ent, ref PAISelectVoiceBuiMessage args)

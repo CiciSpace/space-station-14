@@ -42,6 +42,11 @@ public sealed class PAIConfigureBoundUserInterface : BoundUserInterface
         };
     }
 
+    public void OnBoundOwnerUpdated(EntityUid owner)
+    {
+        _window?.OnBoundOwnerUpdated(owner);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (_window != null)

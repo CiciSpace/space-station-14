@@ -9,12 +9,15 @@ using Content.Shared.Instruments;
 using Robust.Shared.Random;
 using System.Text;
 using Content.Shared._Starlight.PAI;
-using Robust.Shared.Audio.Systems; // Starlight: PAI holochassis
+using Content.Shared.IdentityManagement;
+using Content.Shared.IdentityManagement.Components;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Player; // Starlight: PAI holochassis
 
 
 namespace Content.Server._Starlight.PAI;
 
-public sealed partial class PAISystem : EntitySystem
+public sealed partial class PAIDeviceSystem : SharedPAIDeviceSystem
 {
     [Dependency] private InstrumentSystem _instrumentSystem = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -40,9 +43,40 @@ public sealed partial class PAISystem : EntitySystem
         SubscribeLocalEvent<PAIComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeLocalEvent<PAIComponent, BeingMicrowavedEvent>(OnMicrowaved);
 
+        Subs.BuiEvents<PAIComponent>(PAIDeviceUiKey.Key, subs =>
+        {
+            subs.Event<PAIBindOwnerBuiMessage>(OnBindOwnerBuiMessage);
+        });
+
         InitializePAISlotting(); // Starlight-edit: PAI's can be slotted into PDAs and computer consoles and use them.
     }
 
+    private void OnBindOwnerBuiMessage(EntityUid uid, PAIComponent pai, PAIBindOwnerBuiMessage args)
+    {
+        if (!TryComp<IdentityComponent>(args.Actor, out var identityComponent))
+            return;
+
+        if (pai.BoundOwner == null)
+        {
+            pai.BoundOwner = Identity.Entity(args.Actor, EntityManager);
+            pai.BoundOwnerName = Identity.Name(args.Actor, EntityManager);
+            Dirty<PAIComponent>((uid, pai));
+
+            // finding the pai to raise the same event for the device menu and the configure menu
+            var paiViewer = uid;
+            if (TryComp<PAIHoloformProjectorComponent>(uid, out var projector) && projector.ActiveHoloform != null)
+                paiViewer = projector.ActiveHoloform.Value;
+            var ev = new PAIBoundOwnerUpdatedEvent(GetNetEntity(uid), GetNetEntity(args.Actor));
+            RaiseNetworkEvent(ev, args.Actor);
+            if (paiViewer != args.Actor)
+                RaiseNetworkEvent(ev, paiViewer);
+
+            // todo soon: generic target on the pai mind. also useful for modules that come from the holochassis (hopefully like all of them)
+            _popup.PopupEntity(Loc.GetString("pai-device-bound-popup", ("name", Identity.Name(args.Actor, EntityManager))), paiViewer, paiViewer, PopupType.Large);
+        }
+    }
+
+    // obselete soon
     private void OnUseInHand(EntityUid uid, PAIComponent component, UseInHandEvent args)
     {
         // Not checking for Handled because ToggleableGhostRoleSystem already marks it as such.

@@ -1,5 +1,6 @@
 using Robust.Shared.GameStates;
 using Content.Shared.Actions;
+using Content.Shared.Chemistry.Reagent;
 using Robust.Shared.Audio;
 
 namespace Content.Shared._Starlight.PAI;
@@ -21,6 +22,16 @@ public sealed partial class PAIComponent : Component
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public EntityUid? LastUser;
+
+
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [AutoNetworkedField]
+    public EntityUid? BoundOwner;
+
+    // maybe required in addition
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [AutoNetworkedField]
+    public string? BoundOwnerName;
 
     /// <summary>
     /// When microwaved there is this chance to brick the pai, kicking out its player and preventing it from being used again.
