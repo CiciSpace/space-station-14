@@ -16,7 +16,6 @@ public sealed partial class PAIConfigureSystem : SharedPAIConfigureSystem
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IConfigurationManager _cfgManager = default!;
-    [Dependency] private TTSSystem _tts = default!;
 
     private int _maxNameLength;
     public override void Initialize()

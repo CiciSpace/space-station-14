@@ -20,6 +20,11 @@ public sealed class PAIBindOwnerBuiMessage : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
+public sealed class PAIWipeDeviceBuiMessage : BoundUserInterfaceMessage
+{
+}
+
+[Serializable, NetSerializable]
 public sealed class PAIRenameBuiMessage(string name) : BoundUserInterfaceMessage
 {
     public string Name = name;

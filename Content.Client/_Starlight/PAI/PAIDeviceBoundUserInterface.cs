@@ -25,6 +25,11 @@ public sealed class PAIDeviceBoundUserInterface : BoundUserInterface
         {
             SendMessage(new PAIBindOwnerBuiMessage());
         };
+
+        _window.WipeButtonPressed += () =>
+        {
+            SendMessage(new PAIWipeDeviceBuiMessage());
+        };
     }
 
     public void OnPAINameUpdated(string name)

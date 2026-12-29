@@ -11,6 +11,7 @@ using System.Text;
 using Content.Shared._Starlight.PAI;
 using Content.Shared.IdentityManagement;
 using Content.Shared.IdentityManagement.Components;
+using Content.Shared.Mind;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player; // Starlight: PAI holochassis
 
@@ -25,6 +26,7 @@ public sealed partial class PAIDeviceSystem : SharedPAIDeviceSystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ToggleableGhostRoleSystem _toggleableGhostRole = default!;
     [Dependency] private SharedAudioSystem _audio = default!; // Starlight: boot-up sound
+    [Dependency] private SharedMindSystem _mind = default!;
 
     /// <summary>
     /// Possible symbols that can be part of a scrambled pai's name.
@@ -46,34 +48,51 @@ public sealed partial class PAIDeviceSystem : SharedPAIDeviceSystem
         Subs.BuiEvents<PAIComponent>(PAIDeviceUiKey.Key, subs =>
         {
             subs.Event<PAIBindOwnerBuiMessage>(OnBindOwnerBuiMessage);
+            subs.Event<PAIWipeDeviceBuiMessage>(OnWipeDeviceBuiMessage);
         });
 
         InitializePAISlotting(); // Starlight-edit: PAI's can be slotted into PDAs and computer consoles and use them.
     }
 
-    private void OnBindOwnerBuiMessage(EntityUid uid, PAIComponent pai, PAIBindOwnerBuiMessage args)
+    private void OnBindOwnerBuiMessage(EntityUid uid, PAIComponent pai, PAIBindOwnerBuiMessage args) => SetBoundOwner(args.Actor, (uid, pai));
+
+    public void SetBoundOwner(EntityUid owner, Entity<PAIComponent>pai)
     {
-        if (!TryComp<IdentityComponent>(args.Actor, out var identityComponent))
+        if (!HasComp<IdentityComponent>(owner))
             return;
 
-        if (pai.BoundOwner == null)
+        if (pai.Comp.BoundOwner == null)
         {
-            pai.BoundOwner = Identity.Entity(args.Actor, EntityManager);
-            pai.BoundOwnerName = Identity.Name(args.Actor, EntityManager);
-            Dirty<PAIComponent>((uid, pai));
+            pai.Comp.BoundOwner = Identity.Entity(owner, EntityManager);
+            pai.Comp.BoundOwnerName = Identity.Name(owner, EntityManager);
+            Dirty<PAIComponent>((pai, pai.Comp));
 
             // finding the pai to raise the same event for the device menu and the configure menu
-            var paiViewer = uid;
-            if (TryComp<PAIHoloformProjectorComponent>(uid, out var projector) && projector.ActiveHoloform != null)
+            var paiViewer = pai.Owner;
+            if (TryComp<PAIHoloformProjectorComponent>(pai, out var projector) && projector.ActiveHoloform != null)
                 paiViewer = projector.ActiveHoloform.Value;
-            var ev = new PAIBoundOwnerUpdatedEvent(GetNetEntity(uid), GetNetEntity(args.Actor));
-            RaiseNetworkEvent(ev, args.Actor);
-            if (paiViewer != args.Actor)
+            var ev = new PAIBoundOwnerUpdatedEvent(GetNetEntity(pai), GetNetEntity(owner));
+            RaiseNetworkEvent(ev, owner);
+            if (paiViewer != owner)
                 RaiseNetworkEvent(ev, paiViewer);
 
             // todo soon: generic target on the pai mind. also useful for modules that come from the holochassis (hopefully like all of them)
-            _popup.PopupEntity(Loc.GetString("pai-device-bound-popup", ("name", Identity.Name(args.Actor, EntityManager))), paiViewer, paiViewer, PopupType.Large);
+            _popup.PopupEntity(Loc.GetString("pai-device-bound-popup", ("name", Identity.Name(owner, EntityManager))), paiViewer, paiViewer, PopupType.Large);
         }
+    }
+
+    private void OnWipeDeviceBuiMessage(EntityUid uid, PAIComponent pai, PAIWipeDeviceBuiMessage args) => Wipe((uid, pai));
+    public void Wipe(Entity<PAIComponent>pai)
+    {
+        var paiViewer = pai.Owner;
+        if (TryComp<PAIHoloformProjectorComponent>(pai, out var projector) && projector.ActiveHoloform != null)
+            paiViewer = projector.ActiveHoloform.Value;
+
+        // todo soon: generic target on the pai mind. also useful for modules that come from the holochassis (hopefully like all of them)
+        _popup.PopupEntity(Loc.GetString("pai-device-wipe-popup"), paiViewer, paiViewer, PopupType.LargeCaution);
+
+        if (_mind.TryGetMind(paiViewer, out var mindId, out _))
+            _mind.TransferTo(mindId, null);
     }
 
     // obselete soon
@@ -156,6 +175,13 @@ public sealed partial class PAIDeviceSystem : SharedPAIDeviceSystem
     }
     public void PAITurningOff(EntityUid uid)
     {
+        if (TryComp<PAIComponent>(uid, out var pai))
+        {
+            pai.BoundOwner = null;
+            pai.BoundOwnerName = null;
+            Dirty<PAIComponent>((uid, pai));
+        }
+
         //  Close the instrument interface if it was open
         //  before closing
         if (HasComp<ActiveInstrumentComponent>(uid))

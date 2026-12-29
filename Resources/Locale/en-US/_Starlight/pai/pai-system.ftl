@@ -32,6 +32,8 @@ pai-device-title = Personal AI
 pai-device-bind = Bind Owner
 pai-device-unbound = No owner bound.
 pai-device-bound-popup = You are now bound to {$name}!
+pai-device-wipe = Wipe Personality
+pai-device-wipe-popup = Your personality is deleted!
 
 pai-configure-title = Configure
 pai-configure-customize = Customize

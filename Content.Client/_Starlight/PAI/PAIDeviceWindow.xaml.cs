@@ -21,6 +21,7 @@ public sealed partial class PAIDeviceWindow : FancyWindow
     private DnaData? viewingDna;
 
     public Action? BindButtonPressed;
+    public Action? WipeButtonPressed;
 
     public PAIDeviceWindow()
     {
@@ -28,6 +29,7 @@ public sealed partial class PAIDeviceWindow : FancyWindow
         IoCManager.InjectDependencies(this);
 
         BoundOwnerBindButton.OnPressed += _ => BindButtonPressed?.Invoke();
+        WipeButton.OnPressed += _ => WipeButtonPressed?.Invoke();
     }
 
     public void SetEntity(EntityUid entity)
